@@ -1,0 +1,16 @@
+{
+  "name": "wheel-of-fortune",
+  "version": "1.0.0",
+  "description": "Un juego de rueda de la fortuna interactivo",
+  "source": "index.html",
+  "scripts": {
+    "start": "parcel index.html --open",
+    "dev": "parcel index.html --open",
+    "build": "parcel build index.html"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "parcel": "^2.12.0"
+  },
+  "keywords": ["game", "wheel", "fortune", "javascript", "canvas"]
+}
