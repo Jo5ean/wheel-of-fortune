@@ -247,17 +247,21 @@ class PrizeSystem {
             totalPrizesGiven: 0
         };
         
+        // Calcular total de premios dados basado SOLO en las estadísticas reales, no en diferencia de stock
+        for (const [key, count] of Object.entries(this.inventory.statistics.prizesWon)) {
+            if (key !== 'sigue_participando') {  // No contar "Sigue Participando" como premio
+                stats.totalPrizesGiven += count;
+            }
+        }
+        
+        // Información de inventario (para mostrar en admin)
         for (const [key, prize] of Object.entries(this.inventory.prizes)) {
             stats.availablePrizes[key] = {
                 stock: prize.stock,
-                given: prize.initialStock - prize.stock,
+                given: this.inventory.statistics.prizesWon[key] || 0,  // Usar estadísticas reales
                 percentage: prize.stock > 0 ? 
                     ((prize.stock / prize.initialStock) * 100).toFixed(1) + '%' : '0%'
             };
-            
-            if (prize.stock !== -1) {
-                stats.totalPrizesGiven += (prize.initialStock - prize.stock);
-            }
         }
         
         return stats;

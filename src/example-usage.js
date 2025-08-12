@@ -181,28 +181,27 @@ function handlePrizeWon(event) {
 // Función para crear/actualizar panel de administración
 function updateAdminUI() {
     let adminPanel = document.getElementById('adminPanel');
+    let backdrop = document.getElementById('adminBackdrop');
+    
     if (!adminPanel) {
+        // Crear backdrop blur
+        backdrop = document.createElement('div');
+        backdrop.id = 'adminBackdrop';
+        backdrop.className = 'admin-backdrop hidden';
+        document.body.appendChild(backdrop);
+        
+        // Crear panel
         adminPanel = document.createElement('div');
         adminPanel.id = 'adminPanel';
-        adminPanel.style.cssText = `
-            position: fixed;
-            top: 20px;
-            left: 20px;
-            background: rgba(255, 255, 255, 0.95);
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
-            font-family: Arial, sans-serif;
-            min-width: 280px;
-            max-width: 350px;
-            z-index: 1000;
-            border: 2px solid #e74c3c;
-        `;
         document.body.appendChild(adminPanel);
     }
     
     if (!window.prizeSystem || !window.prizeSystem.inventory) {
-        adminPanel.innerHTML = '<p>⏳ Cargando sistema de premios...</p>';
+        adminPanel.innerHTML = `
+            <div class="admin-panel-header">
+                <h4>⏳ Cargando sistema...</h4>
+            </div>
+        `;
         return;
     }
     
@@ -212,49 +211,106 @@ function updateAdminUI() {
     let stockInfo = '';
     for (const [key, prize] of Object.entries(window.prizeSystem.inventory.prizes)) {
         const prob = (probabilities[key] * 100).toFixed(1);
-        const stockStatus = prize.stock === -1 ? '∞' : 
-                           prize.stock === 0 ? '❌ AGOTADO' : 
-                           prize.stock <= 2 ? `⚠️ ${prize.stock}` : 
-                           `✅ ${prize.stock}`;
+        const isSigueParticipando = key === 'sigue_participando';
+        const isDisabled = isSigueParticipando;
+        
+        let statusClass = 'available';
+        let statusText = '✅ Disponible';
+        
+        if (prize.stock === -1) {
+            statusClass = 'infinite';
+            statusText = '∞ Infinito';
+        } else if (prize.stock === 0) {
+            statusClass = 'out';
+            statusText = '❌ Agotado';
+        } else if (prize.stock <= 2) {
+            statusClass = 'low';
+            statusText = `⚠️ ${prize.stock}`;
+        } else {
+            statusText = `✅ ${prize.stock}`;
+        }
         
         stockInfo += `
-            <div style="display: flex; justify-content: space-between; margin: 8px 0; padding: 8px; background: ${prize.color}20; border-radius: 6px;">
-                <span>${prize.icon} ${prize.name}</span>
-                <span style="font-weight: bold;">${stockStatus}</span>
-                <span style="font-size: 0.9em; color: #666;">(${prob}%)</span>
+            <div class="inventory-item" style="${isDisabled ? 'opacity: 0.7;' : ''}">
+                <div class="inventory-header">
+                    <span class="inventory-name">${prize.icon} ${prize.name}</span>
+                    <span class="inventory-probability">${prob}%</span>
+                </div>
+                
+                <div class="inventory-controls">
+                    <div class="stock-controls">
+                        <button class="stock-control-btn decrease" onclick="prizeAdmin.updateStock('${key}', -1)" ${prize.stock <= 0 || isSigueParticipando ? 'disabled' : ''}>
+                            −
+                        </button>
+                        <input type="text" 
+                               class="stock-input" 
+                               value="${isSigueParticipando ? '∞' : prize.stock}" 
+                               ${isSigueParticipando ? 'readonly' : ''}
+                               onchange="prizeAdmin.setStock('${key}', this.value)"
+                               onkeypress="return event.charCode >= 48 && event.charCode <= 57">
+                        <button class="stock-control-btn increase" onclick="prizeAdmin.updateStock('${key}', 1)" ${isSigueParticipando ? 'disabled' : ''}>
+                            +
+                        </button>
+                    </div>
+                    
+                    <div class="stock-status">
+                        <span class="status-value ${statusClass}">${statusText}</span>
+                        ${isSigueParticipando ? '<span style="font-size: 0.7rem; color: #6c757d;">(Fijo)</span>' : ''}
+                    </div>
+                </div>
+                
+                ${isSigueParticipando ? '<div style="font-size: 0.75rem; color: #6c757d; text-align: center; margin-top: 8px;">⚠️ Este premio siempre tiene stock infinito</div>' : ''}
             </div>
         `;
     }
     
     adminPanel.innerHTML = `
-        <h4 style="margin-top: 0; color: #e74c3c; text-align: center;">🎯 Panel de Administración</h4>
-        
-        <div style="margin: 15px 0;">
-            <h5 style="color: #333; margin-bottom: 8px;">📊 Estadísticas de la Sesión</h5>
-            <p><strong>Giros totales:</strong> ${stats.totalSpins}</p>
-            <p><strong>Premios físicos otorgados:</strong> ${stats.totalPrizesGiven}</p>
+        <div class="admin-panel-header">
+            <h4>⚙️ Panel de Administración</h4>
+            <button onclick="prizeAdmin.togglePanel()" class="admin-close-btn">×</button>
         </div>
         
-        <div style="margin: 15px 0;">
-            <h5 style="color: #333; margin-bottom: 8px;">📦 Inventario Actual</h5>
-            ${stockInfo}
-        </div>
-        
-        <div style="margin: 15px 0;">
-            <h5 style="color: #333; margin-bottom: 8px;">🎮 Controles</h5>
-            <button onclick="prizeAdmin.exportData()" style="margin: 5px; padding: 8px 12px; background: #3498db; color: white; border: none; border-radius: 5px; cursor: pointer;">
-                📁 Exportar Datos
-            </button>
-            <button onclick="prizeAdmin.resetInventory()" style="margin: 5px; padding: 8px 12px; background: #e74c3c; color: white; border: none; border-radius: 5px; cursor: pointer;">
-                🔄 Resetear Stock
-            </button>
-            <button onclick="prizeAdmin.togglePanel()" style="margin: 5px; padding: 8px 12px; background: #95a5a6; color: white; border: none; border-radius: 5px; cursor: pointer;">
-                👁️ Ocultar Panel
-            </button>
-        </div>
-        
-        <div style="font-size: 0.8em; color: #666; text-align: center; margin-top: 10px;">
-            Sesión iniciada: ${new Date(adminStats.sessionStart).toLocaleTimeString()}
+        <div class="admin-panel-content">
+            <div class="admin-section">
+                <h5>📊 Estadísticas</h5>
+                <div class="admin-stats-grid">
+                    <div class="admin-stat-card">
+                        <span class="admin-stat-number">${stats.totalSpins}</span>
+                        <span class="admin-stat-label">Giros</span>
+                    </div>
+                    <div class="admin-stat-card">
+                        <span class="admin-stat-number">${stats.totalPrizesGiven}</span>
+                        <span class="admin-stat-label">Premios</span>
+                    </div>
+                    <div class="admin-stat-card">
+                        <span class="admin-stat-number">${window.userLeads ? window.userLeads.leads.length : 0}</span>
+                        <span class="admin-stat-label">Leads</span>
+                    </div>
+
+                </div>
+            </div>
+
+            ${prizeAdmin.getLeadsSection()}
+            
+            <div class="admin-section">
+                <h5>📦 Inventario</h5>
+                <div class="inventory-grid">
+                    ${stockInfo}
+                </div>
+            </div>
+            
+            <div class="admin-section">
+                <h5>🛠️ Controles</h5>
+                <div class="controls-grid">
+                    <button onclick="prizeAdmin.resetInventory()" class="admin-button danger">
+                        🔄 Reset
+                    </button>
+                </div>
+            </div>
+            
+            <div class="admin-footer">
+                Sesión: ${new Date(adminStats.sessionStart).toLocaleTimeString()}
+            </div>
         </div>
     `;
 }
@@ -346,23 +402,143 @@ const prizeAdmin = {
         }
     },
     
-    // Obtener estadísticas completas
-    getFullStats: () => {
-        if (window.prizeSystem) {
-            return {
-                systemStats: window.prizeSystem.getStatistics(),
-                sessionStats: adminStats,
-                probabilities: window.prizeSystem.calculateDynamicProbabilities()
-            };
+    // Incrementar stock en 1
+    increaseStock: (prizeKey) => {
+        if (!window.prizeSystem) return;
+        
+        // "Sigue Participando" no se puede modificar
+        if (prizeKey === 'sigue_participando') {
+            showAlert('ℹ️ "Sigue Participando" siempre tiene stock infinito', 'info');
+            return;
         }
-        return null;
+        
+        const prize = window.prizeSystem.inventory.prizes[prizeKey];
+        if (!prize) return;
+        
+        let newStock;
+        if (prize.stock === -1) {
+            // Si es infinito, no hacer nada
+            showAlert('ℹ️ Este premio tiene stock infinito', 'info');
+            return;
+        } else {
+            newStock = Math.min(prize.stock + 1, 999); // Máximo 999
+        }
+        
+        const success = window.prizeSystem.adjustStock(prizeKey, newStock);
+        if (success) {
+            updateAdminUI();
+            window.wheelOfFortune.updateSectors();
+            showAlert(`➕ ${prize.name}: Stock aumentado a ${newStock}`, 'info');
+        }
+    },
+    
+    // Decrementar stock en 1
+    decreaseStock: (prizeKey) => {
+        if (!window.prizeSystem) return;
+        
+        // "Sigue Participando" no se puede modificar
+        if (prizeKey === 'sigue_participando') {
+            showAlert('ℹ️ "Sigue Participando" siempre tiene stock infinito', 'info');
+            return;
+        }
+        
+        const prize = window.prizeSystem.inventory.prizes[prizeKey];
+        if (!prize) return;
+        
+        if (prize.stock === -1) {
+            // Si es infinito, no hacer nada
+            showAlert('ℹ️ Este premio tiene stock infinito', 'info');
+            return;
+        }
+        
+        if (prize.stock <= 0) {
+            showAlert('⚠️ No se puede reducir más el stock', 'warning');
+            return;
+        }
+        
+        const newStock = Math.max(prize.stock - 1, 0);
+        
+        const success = window.prizeSystem.adjustStock(prizeKey, newStock);
+        if (success) {
+            updateAdminUI();
+            window.wheelOfFortune.updateSectors();
+            showAlert(`➖ ${prize.name}: Stock reducido a ${newStock}`, 'info');
+        }
+    },
+    
+    // Establecer stock a un valor específico
+    setStock: (prizeKey, value) => {
+        if (!window.prizeSystem) return;
+        
+        // "Sigue Participando" no se puede modificar
+        if (prizeKey === 'sigue_participando') {
+            showAlert('ℹ️ "Sigue Participando" siempre tiene stock infinito', 'info');
+            updateAdminUI(); // Restaurar valor visual
+            return;
+        }
+        
+        const prize = window.prizeSystem.inventory.prizes[prizeKey];
+        if (!prize) return;
+        
+        // Validar entrada
+        const numValue = parseInt(value);
+        if (isNaN(numValue) || numValue < 0 || numValue > 999) {
+            showAlert('⚠️ Valor debe ser un número entre 0 y 999', 'warning');
+            updateAdminUI(); // Restaurar valor visual
+            return;
+        }
+        
+        const success = window.prizeSystem.adjustStock(prizeKey, numValue);
+        if (success) {
+            updateAdminUI();
+            window.wheelOfFortune.updateSectors();
+            console.log(`📝 Stock de ${prizeKey} establecido a ${numValue}`);
+        }
     },
     
     // Mostrar/ocultar panel
     togglePanel: () => {
         const panel = document.getElementById('adminPanel');
+        
         if (panel) {
-            panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+            const isHidden = panel.classList.contains('hidden');
+            
+            if (isHidden) {
+                // Mostrar panel
+                panel.classList.remove('hidden');
+                prizeAdmin.updateBackdrop();
+                prizeAdmin.removeShowButton();
+            } else {
+                // Ocultar panel
+                panel.classList.add('hidden');
+                prizeAdmin.updateBackdrop();
+                prizeAdmin.createShowButton();
+            }
+        }
+    },
+    
+    // Crear botón flotante para mostrar panel
+    createShowButton: () => {
+        // Remover botón existente si existe
+        prizeAdmin.removeShowButton();
+        
+        const showButton = document.createElement('button');
+        showButton.id = 'showAdminPanel';
+        showButton.className = 'admin-toggle';
+        showButton.innerHTML = '⚙️ Admin';
+        
+        showButton.addEventListener('click', () => {
+            prizeAdmin.togglePanel();
+        });
+        
+        document.body.appendChild(showButton);
+    },
+    
+    // Remover botón flotante
+    removeShowButton: () => {
+        const existingButton = document.getElementById('showAdminPanel');
+        if (existingButton) {
+            existingButton.remove();
         }
     },
     
@@ -383,7 +559,191 @@ const prizeAdmin = {
         window.wheelOfFortune.updateSectors();
         
         return results;
-    }
+    },
+    
+    // Obtener estadísticas completas
+    getFullStats: () => {
+        if (window.prizeSystem) {
+            return {
+                systemStats: window.prizeSystem.getStatistics(),
+                sessionStats: adminStats,
+                probabilities: window.prizeSystem.calculateDynamicProbabilities()
+            };
+        }
+        return null;
+    },
+
+    getLeadsSection: () => {
+        if (!window.userLeads) {
+            return `
+                <div class="admin-section">
+                    <h5>📋 Leads</h5>
+                    <div style="padding: 8px; background: #f8f9fa; border-radius: 4px; color: #6c757d; text-align: center; font-size: 0.8rem;">
+                        Sistema no disponible
+                    </div>
+                </div>
+            `;
+        }
+
+        const leadsStats = window.userLeads.getLeadsStatistics();
+        
+        return `
+            <div class="admin-section">
+                <h5>📋 Gestión de Leads</h5>
+                
+                ${leadsStats.topPrizes && leadsStats.topPrizes.length > 0 ? `
+                    <div class="top-prizes">
+                        <strong>Top:</strong> ${leadsStats.topPrizes.slice(0, 2).map(item => 
+                            `${item.prize}: ${item.count}`
+                        ).join(' • ')}
+                    </div>
+                ` : ''}
+                
+                <div class="leads-actions">
+                    <button onclick="prizeAdmin.exportLeadsExcel()" class="admin-button info">
+                        📊 Excel
+                    </button>
+                    <button onclick="prizeAdmin.refreshLeads()" class="admin-button success">
+                        🔄 Actualizar
+                    </button>
+                    <button onclick="prizeAdmin.clearLeads()" class="admin-button danger">
+                        🗑️ Borrar
+                    </button>
+                </div>
+            </div>
+        `;
+    },
+
+    // Exportar leads como Excel
+    exportLeadsExcel: () => {
+        if (window.userLeads) {
+            window.userLeads.exportLeadsExcel();
+        }
+    },
+
+    // Refrescar leads desde servidor
+    refreshLeads: async () => {
+        if (window.userLeads) {
+            console.log('🔄 Actualizando leads desde servidor...');
+            await window.userLeads.loadLeads();
+            updateAdminUI();
+            console.log('✅ Leads actualizados');
+        }
+    },
+
+    // Limpiar leads
+    clearLeads: () => {
+        if (window.userLeads) {
+            window.userLeads.clearAllLeads();
+            // Actualizar UI después de limpiar
+            setTimeout(() => {
+                updateAdminUI();
+            }, 500);
+        }
+    },
+
+    // Manejar backdrop blur
+    updateBackdrop: () => {
+        const adminPanel = document.getElementById('adminPanel');
+        if (!adminPanel) return;
+
+        // Crear o actualizar backdrop
+        let backdrop = document.querySelector('.admin-backdrop');
+        if (!backdrop) {
+            backdrop = document.createElement('div');
+            backdrop.className = 'admin-backdrop';
+            document.body.appendChild(backdrop);
+        }
+        
+        // Limpiar event listeners existentes
+        backdrop.removeEventListener('click', prizeAdmin.handleBackdropClick);
+        
+        // Mostrar/ocultar backdrop según estado del panel
+        if (adminPanel.classList.contains('hidden')) {
+            backdrop.classList.add('hidden');
+            // Restaurar interacción con la rueda
+            prizeAdmin.enableWheelInteraction();
+        } else {
+            backdrop.classList.remove('hidden');
+            // Agregar event listener para cerrar al hacer click fuera
+            backdrop.addEventListener('click', prizeAdmin.handleBackdropClick);
+            // Prevenir que clicks en el panel cierren el backdrop
+            adminPanel.addEventListener('click', (e) => {
+                e.stopPropagation();
+            });
+            // Bloquear interacción con la rueda
+            prizeAdmin.disableWheelInteraction();
+        }
+    },
+
+    // Manejar click en backdrop
+    handleBackdropClick: (e) => {
+        // Cerrar panel si el click es en el backdrop
+        console.log('🎯 Click detectado en backdrop - cerrando panel');
+        prizeAdmin.togglePanel();
+    },
+
+    // Bloquear interacción con la rueda
+    disableWheelInteraction: () => {
+        const wheelContainer = document.getElementById('wheelOfFortune');
+        const spinButton = document.getElementById('spin');
+        
+        if (wheelContainer) {
+            wheelContainer.style.pointerEvents = 'none';
+            wheelContainer.style.userSelect = 'none';
+        }
+        
+        if (spinButton) {
+            spinButton.style.pointerEvents = 'none';
+            spinButton.style.opacity = '0.5';
+        }
+    },
+
+    // Restaurar interacción con la rueda
+    enableWheelInteraction: () => {
+        const wheelContainer = document.getElementById('wheelOfFortune');
+        const spinButton = document.getElementById('spin');
+        
+        if (wheelContainer) {
+            wheelContainer.style.pointerEvents = 'auto';
+            wheelContainer.style.userSelect = 'auto';
+        }
+        
+        if (spinButton) {
+            spinButton.style.pointerEvents = 'auto';
+            spinButton.style.opacity = '1';
+        }
+    },
+
+    // Actualizar stock de un premio específico
+    updateStock: (prizeKey, increment) => {
+        if (!window.prizeSystem) return;
+        
+        // "Sigue Participando" no se puede modificar
+        if (prizeKey === 'sigue_participando') {
+            showAlert('ℹ️ "Sigue Participando" siempre tiene stock infinito', 'info');
+            return;
+        }
+        
+        const prize = window.prizeSystem.inventory.prizes[prizeKey];
+        if (!prize) return;
+        
+        let newStock;
+        if (prize.stock === -1) {
+            // Si es infinito, no hacer nada
+            showAlert('ℹ️ Este premio tiene stock infinito', 'info');
+            return;
+        } else {
+            newStock = Math.max(0, Math.min(prize.stock + increment, 999));
+        }
+        
+        const success = window.prizeSystem.adjustStock(prizeKey, newStock);
+        if (success) {
+            updateAdminUI();
+            window.wheelOfFortune.updateSectors();
+            console.log(`📦 Stock de ${prizeKey} ${increment > 0 ? 'aumentado' : 'reducido'} a ${newStock}`);
+        }
+    },
 };
 
 // Funciones de análisis de datos
@@ -413,13 +773,38 @@ const dataAnalysis = {
     }
 };
 
+// Función para asegurar que "Sigue Participando" siempre sea infinito
+function ensureSigueParticipandoInfinite() {
+    if (window.prizeSystem && window.prizeSystem.inventory && window.prizeSystem.inventory.prizes.sigue_participando) {
+        const sigueParticipando = window.prizeSystem.inventory.prizes.sigue_participando;
+        if (sigueParticipando.stock !== -1) {
+            console.log('🔧 Corrigiendo stock de "Sigue Participando" a infinito');
+            window.prizeSystem.adjustStock('sigue_participando', -1);
+        }
+    }
+}
+
 // Event listeners
 document.addEventListener('prizeWon', handlePrizeWon);
 
 // Inicializar interfaz cuando el sistema esté listo
 function initAdminSystem() {
     if (window.prizeSystem && window.prizeSystem.inventory) {
+        // Asegurar que "Sigue Participando" siempre sea infinito
+        ensureSigueParticipandoInfinite();
+        
         updateAdminUI();
+        
+        // Inicializar panel oculto con botón flotante
+        const panel = document.getElementById('adminPanel');
+        if (panel) {
+            panel.classList.add('hidden');
+            prizeAdmin.createShowButton();
+        }
+        
+        // Asegurar que la rueda esté habilitada inicialmente
+        prizeAdmin.enableWheelInteraction();
+        
         console.log('🎮 Sistema de administración cargado');
         console.log('💡 Comandos disponibles:');
         console.log('  - prizeAdmin.getFullStats() - Ver estadísticas completas');
@@ -427,6 +812,9 @@ function initAdminSystem() {
         console.log('  - prizeAdmin.simulateSpins(10) - Simular giros');
         console.log('  - dataAnalysis.analyzePrizeDistribution() - Analizar distribución');
         console.log('  - dataAnalysis.calculateEfficiency() - Ver eficiencia');
+        
+        // Verificar periódicamente que "Sigue Participando" siga siendo infinito
+        setInterval(ensureSigueParticipandoInfinite, 30000); // Cada 30 segundos
     } else {
         setTimeout(initAdminSystem, 500);
     }

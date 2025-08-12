@@ -11,8 +11,125 @@ body {
   justify-content: center;
   align-items: center;
   gap: 2rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(to right, #004180 0%, #c7181f 100%);
   font-family: 'Arial', sans-serif;
+  position: relative;
+}
+
+/* Estilos para los logos - Sistema responsive inteligente */
+.logo-container {
+  position: fixed;
+  width: 100%;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  pointer-events: none; /* Permite interacción con elementos debajo */
+}
+
+.logo-container img {
+  pointer-events: auto; /* Restaura interacción solo en la imagen */
+  height: auto;
+  width: auto;
+  object-fit: contain;
+  transition: all 0.3s ease;
+}
+
+/* Posicionamiento dinámico basado en viewport */
+.logo-container.top {
+  top: clamp(10px, 5vh, 60px); /* Responsive entre 10px y 60px basado en altura de viewport */
+}
+
+.logo-container.bottom {
+  bottom: clamp(10px, 8vh, 80px); /* Responsive entre 10px y 80px basado en altura de viewport */
+}
+
+/* Tamaños de logos responsivos basados en viewport */
+.logo-container img {
+  max-height: clamp(60px, 12vh, 120px); /* Entre 60px y 120px basado en altura */
+  max-width: clamp(200px, 35vw, 400px);  /* Entre 200px y 400px basado en ancho */
+}
+
+/* Logo superior (UCASAL) ligeramente más grande */
+.logo-container.top img {
+  max-height: clamp(70px, 14vh, 140px);
+  max-width: clamp(220px, 38vw, 450px);
+}
+
+/* Media queries para casos específicos */
+/* Notebooks y pantallas medianas (768px - 1366px) */
+@media (min-width: 769px) and (max-width: 1366px) and (max-height: 768px) {
+  .logo-container.top {
+    top: clamp(8px, 3vh, 25px); /* Más cerca del borde en notebooks */
+  }
+  
+  .logo-container.bottom {
+    bottom: clamp(8px, 4vh, 35px);
+  }
+  
+  .logo-container img {
+    max-height: clamp(50px, 8vh, 80px); /* Más pequeños en notebooks */
+    max-width: clamp(180px, 28vw, 300px);
+  }
+  
+  .logo-container.top img {
+    max-height: clamp(55px, 9vh, 90px);
+    max-width: clamp(200px, 30vw, 320px);
+  }
+}
+
+/* Tablets y móviles */
+@media (max-width: 768px) {
+  .logo-container.top {
+    top: clamp(5px, 2vh, 15px);
+  }
+  
+  .logo-container.bottom {
+    bottom: clamp(5px, 3vh, 20px);
+  }
+  
+  .logo-container img {
+    max-height: clamp(45px, 7vh, 70px);
+    max-width: clamp(150px, 25vw, 250px);
+  }
+  
+  .logo-container.top img {
+    max-height: clamp(50px, 8vh, 80px);
+    max-width: clamp(170px, 28vw, 280px);
+  }
+}
+
+/* Móviles pequeños */
+@media (max-width: 480px) {
+  .logo-container img {
+    max-height: clamp(35px, 6vh, 55px);
+    max-width: clamp(120px, 22vw, 200px);
+  }
+  
+  .logo-container.top img {
+    max-height: clamp(40px, 7vh, 65px);
+    max-width: clamp(140px, 25vw, 220px);
+  }
+}
+
+/* Pantallas muy bajas (como algunos notebooks en landscape) */
+@media (max-height: 600px) {
+  .logo-container.top {
+    top: clamp(3px, 1.5vh, 12px);
+  }
+  
+  .logo-container.bottom {
+    bottom: clamp(3px, 2vh, 15px);
+  }
+  
+  .logo-container img {
+    max-height: clamp(30px, 5vh, 50px);
+    max-width: clamp(100px, 20vw, 180px);
+  }
+  
+  .logo-container.top img {
+    max-height: clamp(35px, 6vh, 60px);
+    max-width: clamp(120px, 22vw, 200px);
+  }
 }
 
 #wheelOfFortune {
@@ -29,7 +146,7 @@ body {
 }
 
 #spin {
-  font: 1.8em/0 sans-serif;
+  font: 1.2em/0 sans-serif;
   font-weight: bold;
   user-select: none;
   cursor: pointer;
@@ -48,7 +165,22 @@ body {
   border-radius: 50%;
   transition: all 0.3s ease;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0.5px;
+  text-align: center;
+  word-wrap: break-word;
+  padding: 0.5rem;
+  
+  /* Remover estilos de botón por defecto */
+  border: none;
+  outline: none;
+  
+  /* Compatibilidad específica para Safari/iOS */
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  /* Forzar clickabilidad en Safari */
+  -webkit-appearance: none;
 }
 
 #spin:hover {
@@ -66,33 +198,13 @@ body {
 }
 
 #result {
-  background: white;
-  padding: 2rem;
-  border-radius: 15px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-  text-align: center;
-  max-width: 400px;
-  color: white;
-  font-weight: bold;
-  border: 3px solid white;
-  animation: slideIn 0.5s ease-out;
+  display: none !important;
 }
 
-#result h3 {
-  margin-bottom: 1rem;
-  font-size: 1.5em;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
-}
-
-#result p {
-  margin: 0.5rem 0;
-  font-size: 1.1em;
-  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
-}
-
+#result h3,
+#result p,
 #result strong {
-  font-size: 1.3em;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4);
+  display: none !important;
 }
 
 @keyframes slideIn {
@@ -110,11 +222,6 @@ body {
   #wheelOfFortune {
     transform: scale(0.8);
   }
-  
-  #result {
-    margin: 1rem;
-    padding: 1.5rem;
-  }
 }
 
 @media (max-width: 480px) {
@@ -123,7 +230,8 @@ body {
   }
   
   #spin {
-    font-size: 1.4em;
+    font-size: 1.1em;
+    letter-spacing: 0.3px;
   }
 }
 
@@ -310,7 +418,7 @@ body {
   box-shadow: 0 6px 20px rgba(255, 112, 67, 0.4);
 }
 
-.modal-actions button:active {
+.btn-retry:active {
   transform: translateY(0);
 }
 
@@ -337,5 +445,790 @@ body {
   
   .prize-title {
     font-size: 1.5rem;
+  }
+}
+
+/* Estilos para el botón flotante de administración */
+#showAdminPanel {
+  position: fixed !important;
+  top: 20px !important;
+  left: 20px !important;
+  background: #e74c3c !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 8px !important;
+  padding: 12px 16px !important;
+  cursor: pointer !important;
+  font-weight: bold !important;
+  z-index: 1001 !important;
+  box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3) !important;
+  transition: all 0.3s ease !important;
+  font-family: Arial, sans-serif !important;
+  font-size: 14px !important;
+}
+
+#showAdminPanel:hover {
+  transform: scale(1.05) !important;
+  box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4) !important;
+}
+
+#showAdminPanel:active {
+  transform: scale(0.98) !important;
+}
+
+/* Ajustes responsivos para el botón flotante */
+@media (max-width: 768px) {
+  #showAdminPanel {
+    top: 15px !important;
+    left: 15px !important;
+    padding: 10px 14px !important;
+    font-size: 13px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  #showAdminPanel {
+    top: 10px !important;
+    left: 10px !important;
+    padding: 8px 12px !important;
+    font-size: 12px !important;
+  }
+}
+
+/* Estilos para los controles de stock en el panel de administración */
+.stock-control-btn {
+  width: 28px !important;
+  height: 28px !important;
+  border: none !important;
+  border-radius: 50% !important;
+  color: white !important;
+  cursor: pointer !important;
+  font-weight: bold !important;
+  font-size: 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.2s ease !important;
+}
+
+.stock-control-btn:hover {
+  transform: scale(1.1) !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2) !important;
+}
+
+.stock-control-btn:active {
+  transform: scale(0.95) !important;
+}
+
+.stock-control-btn.decrease {
+  background: #e74c3c !important;
+}
+
+.stock-control-btn.increase {
+  background: #27ae60 !important;
+}
+
+.stock-control-btn:disabled {
+  opacity: 0.5 !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+}
+
+.stock-input {
+  width: 60px !important;
+  text-align: center !important;
+  padding: 4px !important;
+  border: 1px solid #ddd !important;
+  border-radius: 4px !important;
+  font-weight: bold !important;
+  font-size: 14px !important;
+  transition: border-color 0.2s ease !important;
+}
+
+.stock-input:focus {
+  outline: none !important;
+  border-color: #3498db !important;
+  box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2) !important;
+}
+
+.stock-input[readonly] {
+  background-color: #f8f9fa !important;
+  color: #6c757d !important;
+}
+
+/* Responsividad para controles de stock */
+@media (max-width: 768px) {
+  .stock-control-btn {
+    width: 24px !important;
+    height: 24px !important;
+    font-size: 14px !important;
+  }
+  
+  .stock-input {
+    width: 50px !important;
+    font-size: 13px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .stock-control-btn {
+    width: 22px !important;
+    height: 22px !important;
+    font-size: 12px !important;
+  }
+  
+  .stock-input {
+    width: 45px !important;
+    font-size: 12px !important;
+  }
+}
+
+/* Modal de captura de datos del usuario */
+.user-data-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.user-data-modal.show {
+  opacity: 1;
+}
+
+.user-data-modal .modal-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(10px);
+}
+
+.user-data-modal .modal-content {
+  position: relative;
+  max-width: 500px;
+  width: 90%;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+  transform: scale(0.9);
+  transition: transform 0.3s ease;
+  overflow: hidden;
+}
+
+.user-data-modal.show .modal-content {
+  transform: scale(1);
+}
+
+.user-form-header {
+  background: linear-gradient(135deg, #004180 0%, #c7181f 100%);
+  color: white;
+  padding: 2rem;
+  text-align: center;
+}
+
+.user-form-header h2 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.8rem;
+  font-weight: bold;
+}
+
+.user-form-header p {
+  margin: 0;
+  opacity: 0.9;
+  font-size: 1rem;
+}
+
+.user-form-body {
+  padding: 2rem;
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: bold;
+  color: #333;
+  font-size: 0.95rem;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #e1e1e1;
+  border-radius: 10px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: #004180;
+  box-shadow: 0 0 0 3px rgba(0, 65, 128, 0.1);
+}
+
+.form-group input.error {
+  border-color: #e74c3c;
+  box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+}
+
+.form-group .error-message {
+  color: #e74c3c;
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+  display: none;
+}
+
+.form-group input.error + .error-message {
+  display: block;
+}
+
+.form-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.btn-submit {
+  flex: 1;
+  background: linear-gradient(135deg, #004180 0%, #c7181f 100%);
+  color: white;
+  border: none;
+  padding: 14px 24px;
+  border-radius: 10px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 65, 128, 0.3);
+}
+
+.btn-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-cancel {
+  flex: 0.3;
+  background: #6c757d;
+  color: white;
+  border: none;
+  padding: 14px 24px;
+  border-radius: 10px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-cancel:hover {
+  background: #5a6268;
+}
+
+/* Responsividad para el modal de datos */
+@media (max-width: 768px) {
+  .user-data-modal .modal-content {
+    max-width: 95%;
+    margin: 1rem;
+  }
+  
+  .user-form-header {
+    padding: 1.5rem;
+  }
+  
+  .user-form-header h2 {
+    font-size: 1.5rem;
+  }
+  
+  .user-form-body {
+    padding: 1.5rem;
+  }
+  
+  .form-actions {
+    flex-direction: column;
+  }
+  
+  .btn-cancel {
+    flex: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .user-form-header {
+    padding: 1rem;
+  }
+  
+  .user-form-body {
+    padding: 1rem;
+  }
+  
+  .form-group input {
+    padding: 10px 14px;
+  }
+}
+
+/* Panel de administración profesional tipo aside */
+#adminPanel {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 600px !important;
+  height: 100vh !important;
+  background: #ffffff !important;
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15) !important;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  z-index: 1600 !important;
+  border-right: 1px solid #e1e5e9 !important;
+  overflow-y: auto !important;
+  transition: transform 0.3s ease !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+#adminPanel.hidden {
+  transform: translateX(-100%) !important;
+}
+
+/* Backdrop blur cuando el panel está visible */
+.admin-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.2);
+  z-index: 1450;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.admin-backdrop.hidden {
+  opacity: 0;
+  pointer-events: none;
+  backdrop-filter: blur(0px);
+}
+
+/* Header del panel */
+.admin-panel-header {
+  background: #f8f9fa !important;
+  border-bottom: 1px solid #e1e5e9 !important;
+  padding: 16px 20px !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 10 !important;
+  flex-shrink: 0 !important;
+  position: relative !important;
+}
+
+.admin-panel-header h4 {
+  margin: 0 !important;
+  color: #2c3e50 !important;
+  font-size: 1.1rem !important;
+  font-weight: 600 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding-right: 40px !important;
+}
+
+/* Botón de cerrar como X en la esquina */
+.admin-close-btn {
+  position: absolute !important;
+  top: 16px !important;
+  right: 16px !important;
+  width: 32px !important;
+  height: 32px !important;
+  border: none !important;
+  background: #dc3545 !important;
+  color: white !important;
+  border-radius: 50% !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 16px !important;
+  font-weight: bold !important;
+  transition: all 0.2s ease !important;
+}
+
+.admin-close-btn:hover {
+  background: #c82333 !important;
+  transform: scale(1.1) !important;
+}
+
+/* Contenido del panel */
+.admin-panel-content {
+  padding: 16px 20px !important;
+  flex: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+  overflow-y: auto !important;
+}
+
+/* Secciones del panel */
+.admin-section {
+  flex-shrink: 0 !important;
+}
+
+.admin-section h5 {
+  color: #495057 !important;
+  font-size: 0.9rem !important;
+  font-weight: 600 !important;
+  margin: 0 0 8px 0 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+}
+
+/* Stats grid horizontal */
+.admin-stats-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 12px !important;
+  margin-bottom: 12px !important;
+}
+
+.admin-stat-card {
+  background: #f8f9fa !important;
+  border: 1px solid #e9ecef !important;
+  border-radius: 6px !important;
+  padding: 10px !important;
+  text-align: center !important;
+}
+
+.admin-stat-number {
+  font-size: 1.3rem !important;
+  font-weight: 700 !important;
+  color: #2c3e50 !important;
+  display: block !important;
+}
+
+.admin-stat-label {
+  font-size: 0.7rem !important;
+  color: #6c757d !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+  margin-top: 2px !important;
+}
+
+/* Inventario en grid de 2 columnas */
+.inventory-grid {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 12px !important;
+}
+
+.inventory-item {
+  background: #ffffff !important;
+  border: 1px solid #e9ecef !important;
+  border-radius: 6px !important;
+  padding: 12px !important;
+}
+
+.inventory-header {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  margin-bottom: 8px !important;
+}
+
+.inventory-name {
+  font-weight: 600 !important;
+  color: #2c3e50 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-size: 0.85rem !important;
+}
+
+.inventory-probability {
+  background: #e9ecef !important;
+  color: #495057 !important;
+  padding: 2px 6px !important;
+  border-radius: 10px !important;
+  font-size: 0.7rem !important;
+  font-weight: 500 !important;
+}
+
+.inventory-controls {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+
+.stock-controls {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+}
+
+.stock-status {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  font-size: 0.75rem !important;
+}
+
+.status-label {
+  color: #6c757d !important;
+  font-weight: 500 !important;
+}
+
+.status-value {
+  font-weight: 600 !important;
+}
+
+.status-value.available { color: #28a745 !important; }
+.status-value.low { color: #ffc107 !important; }
+.status-value.out { color: #dc3545 !important; }
+.status-value.infinite { color: #17a2b8 !important; }
+
+/* Controles de stock más compactos - inputs como texto */
+.stock-control-btn {
+  width: 28px !important;
+  height: 28px !important;
+  border: none !important;
+  border-radius: 4px !important;
+  color: white !important;
+  cursor: pointer !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.2s ease !important;
+}
+
+.stock-control-btn.decrease {
+  background: #dc3545 !important;
+}
+
+.stock-control-btn.increase {
+  background: #28a745 !important;
+}
+
+.stock-control-btn:hover:not(:disabled) {
+  transform: scale(1.05) !important;
+}
+
+.stock-input {
+  width: 50px !important;
+  text-align: center !important;
+  padding: 4px 6px !important;
+  border: 1px solid #ced4da !important;
+  border-radius: 4px !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  background: white !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: textfield !important;
+}
+
+.stock-input::-webkit-outer-spin-button,
+.stock-input::-webkit-inner-spin-button {
+  -webkit-appearance: none !important;
+  margin: 0 !important;
+}
+
+.stock-input:focus {
+  outline: none !important;
+  border-color: #007bff !important;
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.1) !important;
+}
+
+.stock-input[readonly] {
+  background-color: #f8f9fa !important;
+  color: #6c757d !important;
+}
+
+/* Leads section más compacta */
+.leads-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 10px !important;
+  margin-bottom: 10px !important;
+}
+
+.leads-actions {
+  display: flex !important;
+  gap: 6px !important;
+  justify-content: center !important;
+  margin-top: 8px !important;
+}
+
+.top-prizes {
+  margin: 8px 0 !important;
+  font-size: 0.8rem !important;
+  line-height: 1.3 !important;
+  text-align: center !important;
+}
+
+.top-prizes strong {
+  color: #495057 !important;
+  font-weight: 600 !important;
+}
+
+/* Botones más compactos */
+.admin-button {
+  border: none !important;
+  border-radius: 4px !important;
+  padding: 6px 12px !important;
+  font-size: 0.8rem !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  text-decoration: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+
+.admin-button.primary {
+  background: #007bff !important;
+  color: white !important;
+}
+
+.admin-button.success {
+  background: #28a745 !important;
+  color: white !important;
+}
+
+.admin-button.info {
+  background: #17a2b8 !important;
+  color: white !important;
+}
+
+.admin-button.warning {
+  background: #ffc107 !important;
+  color: #212529 !important;
+}
+
+.admin-button.danger {
+  background: #dc3545 !important;
+  color: white !important;
+}
+
+.admin-button.secondary {
+  background: #6c757d !important;
+  color: white !important;
+}
+
+.admin-button:hover {
+  opacity: 0.9 !important;
+  transform: translateY(-1px) !important;
+}
+
+.admin-button:disabled {
+  opacity: 0.5 !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+}
+
+/* Sección de controles horizontal */
+.controls-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 8px !important;
+}
+
+/* Footer más compacto */
+.admin-footer {
+  font-size: 0.7rem !important;
+  color: #6c757d !important;
+  text-align: center !important;
+  padding-top: 12px !important;
+  border-top: 1px solid #f1f3f4 !important;
+  margin-top: auto !important;
+  flex-shrink: 0 !important;
+}
+
+/* Botón toggle flotante cuando el panel está oculto */
+.admin-toggle {
+  position: fixed !important;
+  top: 20px !important;
+  left: 20px !important;
+  background: #2c3e50 !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 8px !important;
+  padding: 12px 16px !important;
+  cursor: pointer !important;
+  font-weight: 600 !important;
+  z-index: 1600 !important;
+  box-shadow: 0 4px 12px rgba(44, 62, 80, 0.3) !important;
+  transition: all 0.3s ease !important;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-size: 0.9rem !important;
+}
+
+.admin-toggle:hover {
+  background: #34495e !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 16px rgba(44, 62, 80, 0.4) !important;
+}
+
+/* Responsividad para el panel aside más ancho */
+@media (max-width: 1024px) {
+  #adminPanel {
+    width: 500px !important;
+  }
+  
+  .admin-stats-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  
+  .inventory-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 768px) {
+  #adminPanel {
+    width: 100% !important;
+    max-width: 450px !important;
+  }
+  
+  .admin-stats-grid,
+  .leads-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  
+  .controls-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 480px) {
+  #adminPanel {
+    width: 100% !important;
+  }
+  
+  .admin-stats-grid,
+  .leads-grid {
+    grid-template-columns: 1fr !important;
+  }
+  
+  .inventory-grid {
+    grid-template-columns: 1fr !important;
   }
 }

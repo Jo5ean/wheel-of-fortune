@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - Leads</title>
+    
+    <!-- Favicon y iconos de aplicación -->
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="public/logos/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="public/logos/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="public/logos/android-chrome-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="public/logos/android-chrome-512x512.png">
+    <meta name="theme-color" content="#004180">
+    
+    <!-- Scripts del sistema Firebase -->
+    <script defer src="src/firebase-storage.js"></script>
+    <script defer src="src/leads-system.js"></script>
+    <script defer src="src/prize-system.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .admin-header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .admin-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .admin-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .admin-nav {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            background: #007bff;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,123,255,0.3);
+        }
+
+        .nav-btn.danger {
+            background: #dc3545;
+        }
+
+        .nav-btn.danger:hover {
+            background: #c82333;
+        }
+
+        .nav-btn.success {
+            background: #28a745;
+        }
+
+        .nav-btn.success:hover {
+            background: #218838;
+        }
+
+        .admin-content {
+            padding: 30px;
+        }
+
+        .system-status {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-left: 5px solid #007bff;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .status-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .status-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .status-card .value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #007bff;
+            margin-bottom: 5px;
+        }
+
+        .status-card .label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .filters-section {
+            background: #fff;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        .leads-section {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .leads-header {
+            background: #f8f9fa;
+            padding: 20px 25px;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .leads-count {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .export-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            background: #28a745;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .export-btn:hover {
+            background: #218838;
+            transform: translateY(-1px);
+        }
+
+        .leads-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .leads-table th {
+            background: #f8f9fa;
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e9ecef;
+            white-space: nowrap;
+        }
+
+        .leads-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e9ecef;
+            vertical-align: top;
+        }
+
+        .leads-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .prize-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-align: center;
+            max-width: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .prize-physical {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .prize-virtual {
+            background: #cce5ff;
+            color: #0066cc;
+        }
+
+        .prize-none {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .contact-info {
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .contact-info div {
+            margin-bottom: 3px;
+        }
+
+        .timestamp {
+            font-size: 0.8rem;
+            color: #666;
+            font-family: monospace;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.1rem;
+            color: #666;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #f5c6cb;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #c3e6cb;
+        }
+
+        .firebase-status {
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-weight: 500;
+            display: inline-block;
+            margin-left: 10px;
+        }
+
+        .firebase-online {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .firebase-offline {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        @media (max-width: 768px) {
+            .admin-container {
+                margin: 10px;
+                border-radius: 10px;
+            }
+
+            .admin-header {
+                padding: 20px;
+            }
+
+            .admin-header h1 {
+                font-size: 2rem;
+            }
+
+            .admin-nav {
+                padding: 15px 20px;
+            }
+
+            .nav-buttons {
+                justify-content: center;
+            }
+
+            .nav-btn {
+                font-size: 0.9rem;
+                padding: 10px 16px;
+            }
+
+            .admin-content {
+                padding: 20px;
+            }
+
+            .status-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .leads-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .export-buttons {
+                justify-content: center;
+            }
+
+            .leads-table {
+                font-size: 0.8rem;
+            }
+
+            .leads-table th,
+            .leads-table td {
+                padding: 8px 6px;
+            }
+
+            .contact-info {
+                font-size: 0.75rem;
+            }
+        }
+
+        /* Animaciones */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .leads-section {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .status-card {
+            animation: fadeIn 0.3s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Header -->
+        <div class="admin-header">
+            <h1>🎯 Panel de Administración</h1>
+            <p>Gestión de Leads - Rueda de la Fortuna UCASAL</p>
+        </div>
+
+        <!-- Navigation -->
+        <div class="admin-nav">
+            <div class="nav-buttons">
+                <button class="nav-btn success" onclick="refreshData()">
+                    🔄 Actualizar Datos
+                </button>
+                <button class="nav-btn" onclick="exportToExcel()">
+                    📊 Exportar Excel
+                </button>
+                <button class="nav-btn" onclick="exportToGoogleSheets()">
+                    📋 Google Sheets
+                </button>
+                <button class="nav-btn" onclick="exportStatistics()">
+                    📈 Estadísticas
+                </button>
+                <button class="nav-btn" onclick="syncWithFirebase()">
+                    🔥 Sincronizar Firebase
+                </button>
+                <button class="nav-btn danger" onclick="clearAllData()">
+                    🗑️ Limpiar Todo
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="admin-content">
+            <!-- System Status -->
+            <div class="system-status">
+                <h2>📊 Estado del Sistema</h2>
+                <div id="systemStatus">
+                    <p>Conectando con Firebase... <span id="firebaseStatusBadge" class="firebase-status firebase-offline">🔄 Conectando...</span></p>
+                </div>
+                <div class="status-grid" id="statsGrid">
+                    <!-- Las estadísticas se cargan aquí -->
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filters-section">
+                <h3>🔍 Filtros de Búsqueda</h3>
+                <div class="filters-grid">
+                    <div class="filter-group">
+                        <label for="nameFilter">Buscar por Nombre:</label>
+                        <input type="text" id="nameFilter" placeholder="Nombre del participante...">
+                    </div>
+                    <div class="filter-group">
+                        <label for="dateFromFilter">Fecha Desde:</label>
+                        <input type="date" id="dateFromFilter">
+                    </div>
+                    <div class="filter-group">
+                        <label for="dateToFilter">Fecha Hasta:</label>
+                        <input type="date" id="dateToFilter">
+                    </div>
+                    <div class="filter-group">
+                        <label for="prizeFilter">Filtrar por Premio:</label>
+                        <select id="prizeFilter">
+                            <option value="">Todos los premios</option>
+                            <option value="physical">Solo premios físicos</option>
+                            <option value="virtual">Solo premios virtuales</option>
+                            <option value="none">Sin premio</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 15px;">
+                    <button class="nav-btn" onclick="applyFilters()">🔍 Aplicar Filtros</button>
+                    <button class="nav-btn" onclick="clearFilters()">🔄 Limpiar Filtros</button>
+                </div>
+            </div>
+
+            <!-- Leads Table -->
+            <div class="leads-section">
+                <div class="leads-header">
+                    <div class="leads-count" id="leadsCount">
+                        Cargando leads...
+                    </div>
+                    <div class="export-buttons">
+                        <button class="export-btn" onclick="exportToExcel()">📊 CSV/Excel</button>
+                        <button class="export-btn" onclick="exportToGoogleSheets()">📋 Google Sheets</button>
+                        <button class="export-btn" onclick="exportJSON()">📄 JSON</button>
+                    </div>
+                </div>
+                
+                <div id="leadsTableContainer">
+                    <div class="loading">⏳ Cargando datos desde Firebase...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let allLeads = [];
+        let filteredLeads = [];
+        let leadsSystem = null;
+        let firebaseStorage = null;
+
+        // Inicialización cuando se carga la página
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🔧 Inicializando panel de administración...');
+            initializeAdmin();
+        });
+
+        // Inicializar el sistema de administración
+        async function initializeAdmin() {
+            try {
+                // Esperar a que los sistemas estén listos
+                await waitForSystems();
+                
+                // Cargar datos iniciales
+                await loadInitialData();
+                
+                // Configurar eventos
+                setupEventListeners();
+                
+                console.log('✅ Panel de administración listo');
+                
+            } catch (error) {
+                console.error('❌ Error inicializando admin:', error);
+                showError('Error cargando el sistema de administración');
+            }
+        }
+
+        // Esperar a que los sistemas estén disponibles
+        function waitForSystems() {
+            return new Promise((resolve) => {
+                const checkSystems = () => {
+                    if (window.firebaseStorage && window.userLeads) {
+                        firebaseStorage = window.firebaseStorage;
+                        leadsSystem = window.userLeads;
+                        resolve();
+                    } else {
+                        setTimeout(checkSystems, 100);
+                    }
+                };
+                checkSystems();
+            });
+        }
+
+        // Cargar datos iniciales
+        async function loadInitialData() {
+            try {
+                showLoading();
+                
+                // Verificar estado de Firebase
+                updateFirebaseStatus();
+                
+                // Cargar leads
+                await loadLeads();
+                
+                // Actualizar estadísticas
+                updateStatistics();
+                
+                // Renderizar tabla
+                renderLeadsTable();
+                
+            } catch (error) {
+                console.error('❌ Error cargando datos:', error);
+                showError('Error cargando los datos: ' + error.message);
+            }
+        }
+
+        // Actualizar estado de Firebase
+        function updateFirebaseStatus() {
+            const statusBadge = document.getElementById('firebaseStatusBadge');
+            const systemInfo = firebaseStorage.getSystemInfo();
+            
+            if (systemInfo.firebaseEnabled) {
+                statusBadge.textContent = '🔥 Firebase Conectado';
+                statusBadge.className = 'firebase-status firebase-online';
+            } else {
+                statusBadge.textContent = '💾 Solo Local';
+                statusBadge.className = 'firebase-status firebase-offline';
+            }
+        }
+
+        // Cargar leads desde el sistema
+        async function loadLeads() {
+            try {
+                const result = firebaseStorage.getAllLeads();
+                allLeads = result.leads || [];
+                filteredLeads = [...allLeads];
+                
+                console.log(`📊 Leads cargados: ${allLeads.length} registros (${result.storage})`);
+                
+            } catch (error) {
+                console.error('❌ Error cargando leads:', error);
+                allLeads = [];
+                filteredLeads = [];
+            }
+        }
+
+        // Actualizar estadísticas
+        function updateStatistics() {
+            try {
+                const stats = firebaseStorage.getStatistics();
+                
+                const statsGrid = document.getElementById('statsGrid');
+                statsGrid.innerHTML = `
+                    <div class="status-card">
+                        <h3>Total de Leads</h3>
+                        <div class="value">${stats.total || 0}</div>
+                        <div class="label">Registros totales</div>
+                    </div>
+
+                    <div class="status-card">
+                        <h3>Esta Semana</h3>
+                        <div class="value">${stats.week || 0}</div>
+                        <div class="label">Últimos 7 días</div>
+                    </div>
+                    <div class="status-card">
+                        <h3>Premios Ganados</h3>
+                        <div class="value">${stats.prizes?.total || 0}</div>
+                        <div class="label">Total de premios</div>
+                    </div>
+                    <div class="status-card">
+                        <h3>Premios Físicos</h3>
+                        <div class="value">${stats.prizes?.physical || 0}</div>
+                        <div class="label">Productos tangibles</div>
+                    </div>
+                    <div class="status-card">
+                        <h3>Tasa de Conversión</h3>
+                        <div class="value">${stats.engagement?.conversionRate || 0}%</div>
+                        <div class="label">Leads que giraron</div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('❌ Error actualizando estadísticas:', error);
+                document.getElementById('statsGrid').innerHTML = '<p>Error cargando estadísticas</p>';
+            }
+        }
+
+        // Renderizar tabla de leads
+        function renderLeadsTable() {
+            const container = document.getElementById('leadsTableContainer');
+            const leadsCount = document.getElementById('leadsCount');
+            
+            // Actualizar contador
+            leadsCount.textContent = `📊 ${filteredLeads.length} leads encontrados (de ${allLeads.length} totales)`;
+            
+            if (filteredLeads.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h3>📭 No hay leads disponibles</h3>
+                        <p>Los datos aparecerán aquí cuando los usuarios participen en la rueda</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Crear tabla
+            let tableHTML = `
+                <table class="leads-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Participante</th>
+                            <th>Contacto</th>
+                            <th>Premio</th>
+                            <th>Fecha/Hora</th>
+                            <th>Navegador</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            filteredLeads.forEach(lead => {
+                const date = new Date(lead.timestamp);
+                const prizeInfo = lead.prize ? 
+                    `<div class="prize-badge ${lead.prize.isPhysicalPrize ? 'prize-physical' : 'prize-virtual'}" title="${lead.prize.description || lead.prize.name}">
+                        ${lead.prize.icon || '🎁'} ${lead.prize.name}
+                    </div>` : 
+                    '<div class="prize-badge prize-none">Sin premio</div>';
+
+                const browserInfo = getBrowserName(lead.userAgent);
+
+                tableHTML += `
+                    <tr>
+                        <td><code>${lead.id}</code></td>
+                        <td><strong>${lead.fullName}</strong></td>
+                        <td class="contact-info">
+                            <div>📧 ${lead.email}</div>
+                            <div>📱 ${lead.phone}</div>
+                        </td>
+                        <td>${prizeInfo}</td>
+                        <td class="timestamp">
+                            <div>${date.toLocaleDateString('es-ES')}</div>
+                            <div>${date.toLocaleTimeString('es-ES')}</div>
+                        </td>
+                        <td>${browserInfo}</td>
+                    </tr>
+                `;
+            });
+
+            tableHTML += `
+                    </tbody>
+                </table>
+            `;
+
+            container.innerHTML = tableHTML;
+        }
+
+        // Obtener nombre del navegador
+        function getBrowserName(userAgent) {
+            if (!userAgent) return 'Desconocido';
+            if (userAgent.includes('Chrome')) return '🌐 Chrome';
+            if (userAgent.includes('Firefox')) return '🦊 Firefox';
+            if (userAgent.includes('Safari') && !userAgent.includes('Chrome')) return '🧭 Safari';
+            if (userAgent.includes('Edge')) return '🔷 Edge';
+            if (userAgent.includes('Opera')) return '🎭 Opera';
+            return '❓ Otro';
+        }
+
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Filtros en tiempo real
+            document.getElementById('nameFilter').addEventListener('input', debounce(applyFilters, 300));
+            document.getElementById('dateFromFilter').addEventListener('change', applyFilters);
+            document.getElementById('dateToFilter').addEventListener('change', applyFilters);
+            document.getElementById('prizeFilter').addEventListener('change', applyFilters);
+        }
+
+        // Aplicar filtros
+        function applyFilters() {
+            const nameFilter = document.getElementById('nameFilter').value.toLowerCase();
+            const dateFromFilter = document.getElementById('dateFromFilter').value;
+            const dateToFilter = document.getElementById('dateToFilter').value;
+            const prizeFilter = document.getElementById('prizeFilter').value;
+
+            filteredLeads = allLeads.filter(lead => {
+                // Filtro por nombre
+                if (nameFilter && !lead.fullName.toLowerCase().includes(nameFilter)) {
+                    return false;
+                }
+
+                // Filtro por fecha desde
+                if (dateFromFilter && new Date(lead.timestamp) < new Date(dateFromFilter)) {
+                    return false;
+                }
+
+                // Filtro por fecha hasta
+                if (dateToFilter && new Date(lead.timestamp) > new Date(dateToFilter + 'T23:59:59')) {
+                    return false;
+                }
+
+                // Filtro por premio
+                if (prizeFilter) {
+                    if (prizeFilter === 'none' && lead.prize) return false;
+                    if (prizeFilter === 'physical' && (!lead.prize || !lead.prize.isPhysicalPrize)) return false;
+                    if (prizeFilter === 'virtual' && (!lead.prize || lead.prize.isPhysicalPrize)) return false;
+                }
+
+                return true;
+            });
+
+            renderLeadsTable();
+        }
+
+        // Limpiar filtros
+        function clearFilters() {
+            document.getElementById('nameFilter').value = '';
+            document.getElementById('dateFromFilter').value = '';
+            document.getElementById('dateToFilter').value = '';
+            document.getElementById('prizeFilter').value = '';
+            
+            filteredLeads = [...allLeads];
+            renderLeadsTable();
+        }
+
+        // Funciones de exportación
+        function exportToExcel() {
+            if (leadsSystem && leadsSystem.exportLeadsExcel) {
+                leadsSystem.exportLeadsExcel();
+                showSuccess('📊 Datos exportados en formato Excel/CSV');
+            } else {
+                showError('Sistema de exportación no disponible');
+            }
+        }
+
+        function exportToGoogleSheets() {
+            if (leadsSystem && leadsSystem.exportForGoogleSheets) {
+                leadsSystem.exportForGoogleSheets();
+                showSuccess('📋 Datos exportados para Google Sheets');
+            } else {
+                showError('Sistema de exportación no disponible');
+            }
+        }
+
+        function exportJSON() {
+            if (leadsSystem && leadsSystem.exportLeadsJSON) {
+                leadsSystem.exportLeadsJSON();
+                showSuccess('📄 Datos exportados en formato JSON');
+            } else {
+                showError('Sistema de exportación no disponible');
+            }
+        }
+
+        function exportStatistics() {
+            if (leadsSystem && leadsSystem.exportStatistics) {
+                leadsSystem.exportStatistics();
+                showSuccess('📈 Estadísticas exportadas');
+            } else {
+                showError('Sistema de estadísticas no disponible');
+            }
+        }
+
+        // Sincronizar con Firebase
+        async function syncWithFirebase() {
+            try {
+                showLoading();
+                const result = await firebaseStorage.syncData();
+                
+                if (result.success) {
+                    await loadLeads();
+                    updateStatistics();
+                    renderLeadsTable();
+                    showSuccess(`🔄 Sincronización exitosa: ${result.count} leads`);
+                } else {
+                    showError('Error en sincronización: ' + result.message);
+                }
+            } catch (error) {
+                console.error('❌ Error en sincronización:', error);
+                showError('Error conectando con Firebase');
+            }
+        }
+
+        // Actualizar datos
+        async function refreshData() {
+            try {
+                showLoading();
+                
+                // Recargar leads desde el almacenamiento
+                await loadLeads();
+                
+                // Actualizar estadísticas
+                updateStatistics();
+                
+                // Re-renderizar tabla con datos actualizados
+                renderLeadsTable();
+                
+                // Actualizar estado de conexión
+                updateFirebaseStatus();
+                
+                showSuccess('🔄 Datos actualizados correctamente');
+                console.log('✅ Actualización completa realizada');
+            } catch (error) {
+                console.error('❌ Error actualizando datos:', error);
+                showError('Error actualizando los datos: ' + error.message);
+            }
+        }
+
+        // Limpiar todos los datos
+        async function clearAllData() {
+            if (confirm('⚠️ PELIGRO: Esto eliminará TODOS los leads del servidor Firebase. ¿Continuar?')) {
+                try {
+                    const result = await firebaseStorage.clearAllLeads();
+                    
+                    if (result.success) {
+                        allLeads = [];
+                        filteredLeads = [];
+                        renderLeadsTable();
+                        updateStatistics();
+                        showSuccess('🗑️ Todos los datos han sido eliminados');
+                    } else {
+                        showError('Error eliminando datos: ' + result.error);
+                    }
+                } catch (error) {
+                    console.error('❌ Error eliminando datos:', error);
+                    showError('Error eliminando datos');
+                }
+            }
+        }
+
+        // Funciones de utilidad
+        function showLoading() {
+            document.getElementById('leadsTableContainer').innerHTML = '<div class="loading">⏳ Cargando...</div>';
+        }
+
+        function showError(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-message';
+            errorDiv.textContent = message;
+            document.body.appendChild(errorDiv);
+            
+            setTimeout(() => {
+                errorDiv.remove();
+            }, 5000);
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success-message';
+            successDiv.textContent = message;
+            document.body.appendChild(successDiv);
+            
+            setTimeout(() => {
+                successDiv.remove();
+            }, 3000);
+        }
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Inicialización automática del estado de Firebase cada 30 segundos
+        setInterval(() => {
+            if (firebaseStorage) {
+                updateFirebaseStatus();
+            }
+        }, 30000);
+
+        console.log('🔧 Panel de administración cargado (con Firebase)');
+    </script>
+</body>
+</html> 

@@ -1,298 +1,309 @@
-# 🎁 Rueda de la Fortuna - Sistema de Premios
+# 🎡 Rueda de la Fortuna UCASAL
 
-Un sistema completo de sorteos con rueda de la fortuna que incluye gestión de inventario, probabilidades dinámicas y administración de premios físicos.
+Sistema interactivo de rueda de la fortuna con captura de leads y gestión de premios para UCASAL Educación Digital.
 
-## 🎯 Características Principales
+## 🚀 Características Principales
 
-### ✨ Sistema de Premios Dinámico
-- **4 tipos de premios** con stock limitado
-- **Probabilidades ajustables** basadas en stock disponible
-- **Persistencia de datos** en localStorage
-- **Gestión automática de inventario**
-- **Panel de administración** en tiempo real
+- **Rueda interactiva** con animaciones suaves y efectos visuales
+- **Captura de leads** mediante formulario modal elegante
+- **Sistema de premios** configurable con inventario
+- **Gestión de datos** completamente local (JavaScript + localStorage)
+- **Panel de administración** con estadísticas en tiempo real
+- **Exportación múltiple**: CSV (Excel), Google Sheets y JSON
+- **Diseño responsive** optimizado para dispositivos móviles
+- **Sin dependencias de backend** - Funciona en cualquier servidor estático
 
-### 🎁 Premios Disponibles
-- **🎒 Mochilas** (10 unidades) - Premio premium
-- **🥤 Vasos** (20 unidades) - Premio intermedio  
-- **✏️ Lapiceras** (40 unidades) - Premio básico
-- **🔄 Sigue Participando** - Opción ilimitada
+## 📁 Estructura del Proyecto
 
-### 🧮 Sistema de Probabilidades Inteligente
-- **Probabilidades base** configurables para cada premio
-- **Ajuste automático** según stock disponible (menos stock = menor probabilidad)
-- **Prevención de repetición** (reduce probabilidad del último premio ganado)
-- **Límites mínimos y máximos** para mantener el balance
-- **Normalización automática** para que las probabilidades sumen 100%
-
-## 🚀 Inicio Rápido
-
-### Instalación
-```bash
-npm install
+```
+wheel-of-fortune/
+├── index.html              # Página principal de la rueda
+├── admin-leads.html         # Panel de administración 
+├── src/
+│   ├── leads-storage.js     # Sistema de almacenamiento local
+│   ├── leads-system.js      # Sistema de gestión de leads
+│   ├── prize-system.js      # Sistema de premios e inventario
+│   ├── index.js            # Lógica principal de la rueda
+│   ├── example-usage.js     # Ejemplos y configuraciones
+│   ├── styles.css          # Estilos principales
+│   └── inventory.json      # Configuración de premios
+└── public/
+    ├── logos/              # Logos institucionales
+    └── images/             # Imágenes adicionales
 ```
 
-### Desarrollo
-```bash
-npm start
-# o
-npm run dev
-```
+## 🔧 Instalación y Configuración
 
-### Build de Producción
-```bash
-npm run build
-```
+### Requisitos Previos
+- **Solo un servidor web** (no requiere PHP, base de datos ni configuraciones especiales)
+- Compatible con **servidores estáticos** (Netlify, Vercel, GitHub Pages, etc.)
 
-## 📊 Funcionalidades del Sistema
+### Pasos de Instalación
 
-### 🎮 Para Usuarios
-- **Rueda visual** de 500x500px con animaciones suaves
-- **Resultados inmediatos** con información del premio
-- **Indicador de stock** para cada premio
-- **Experiencia responsive** en móviles y tablets
+1. **Subir archivos al servidor**
+   ```bash
+   # Subir todos los archivos a tu directorio web
+   # No requiere permisos especiales ni configuración de servidor
+   ```
 
-### 👨‍💼 Para Administradores
-- **Panel de administración** con estadísticas en vivo
-- **Control de inventario** en tiempo real
-- **Exportación de datos** completos
-- **Alertas automáticas** de stock bajo
-- **Simulación de giros** para testing
+2. **Verificar funcionamiento**
+   - Acceder a `index.html` para la rueda
+   - Acceder a `admin-leads.html` para administración
+   - Los datos se guardan automáticamente en localStorage
 
-## 📈 Gestión de Inventario
+3. **Configurar premios** (opcional)
+   - Editar `src/inventory.json` para personalizar premios
+   - Ajustar probabilidades y stocks
 
-### Estructura del Inventario (inventory.json)
+## 💾 Sistema de Almacenamiento
+
+### Tecnología 100% JavaScript
+El sistema ahora es **completamente independiente** de cualquier backend:
+
+- **Almacenamiento**: localStorage del navegador
+- **Persistencia**: Los datos se mantienen entre sesiones
+- **Backup automático**: Sistema de respaldo cada 10 minutos
+- **Exportación**: Múltiples formatos disponibles
+- **Sin límites de servidor**: Funciona incluso sin conexión después de la primera carga
+
+### Estructura de Datos
 ```json
 {
-  "prizes": {
-    "mochilas": {
-      "name": "Mochila",
-      "stock": 10,
-      "initialStock": 10,
-      "baseProbability": 0.15,
-      "color": "#e74c3c",
-      "icon": "🎒",
-      "description": "Mochila deportiva premium"
-    }
+  "id": "lead_1234567890_abc123",
+  "fullName": "Juan Pérez",
+  "phone": "+54 9 11 1234-5678",
+  "email": "juan@email.com",
+  "timestamp": "2024-01-15T10:30:00.000Z",
+  "prize": {
+    "key": "premio1",
+    "name": "Descuento 20%",
+    "description": "20% de descuento en cursos",
+    "isPhysicalPrize": false
   },
-  "settings": {
-    "stockInfluenceFactor": 0.3,
-    "minProbability": 0.05,
-    "maxProbability": 0.60,
-    "lastWinInfluence": 0.15
+  "prizeTimestamp": "2024-01-15T10:30:15.000Z",
+  "userAgent": "Mozilla/5.0..."
+}
+```
+
+## 🎯 Panel de Administración
+
+Accede a `admin-leads.html` para:
+
+### 📈 Estadísticas en Tiempo Real
+- Total de participantes
+- Participantes del día
+- Participantes de la semana
+- Premios otorgados
+- Estado del sistema de almacenamiento
+
+### 🔍 Filtros Avanzados
+- **Búsqueda por nombre** con autocompletado
+- **Filtro por email** para localizar usuarios específicos
+- **Rango de fechas** para análisis temporal
+- **Filtros en tiempo real** que se aplican automáticamente
+
+### 📋 Gestión de Datos
+- **Visualización** de todos los leads en tabla responsive
+- **Actualización** automática de datos
+- **Sistema de backup** manual y automático
+- **Restauración** desde respaldos anteriores
+
+### 📤 Opciones de Exportación
+
+#### 1. **CSV para Excel**
+```javascript
+// Incluye todos los campos detallados
+leadsAdmin.exportToCSV();
+```
+
+#### 2. **CSV para Google Sheets** 
+```javascript
+// Formato optimizado para importar a Google Sheets
+leadsAdmin.exportForGoogleSheets();
+```
+
+#### 3. **JSON Completo**
+```javascript
+// Exporta datos + estadísticas en formato JSON
+leadsAdmin.exportJSON();
+```
+
+#### 4. **Estadísticas Detalladas**
+```javascript
+// Incluye desglose diario y análisis de premios
+leadsAdmin.exportStatistics();
+```
+
+## 🎮 Uso de la Rueda
+
+### Para Participantes:
+1. **Acceder** a la página principal (`index.html`)
+2. **Completar** el formulario modal con datos personales
+3. **Girar** la rueda y descubrir el premio
+4. **Recibir** notificación del premio ganado
+
+### Para Administradores:
+1. **Monitorear** participación en tiempo real
+2. **Filtrar** y buscar participantes específicos
+3. **Exportar** datos según necesidades
+4. **Analizar** estadísticas de engagement
+5. **Gestionar** backups y respaldos
+
+## 🔧 Configuración de Premios
+
+Edita `src/inventory.json` para personalizar:
+
+```json
+{
+  "premio1": {
+    "name": "Descuento 20%",
+    "description": "20% de descuento en todos los cursos",
+    "icon": "💸",
+    "isPhysicalPrize": false,
+    "stock": 100,
+    "probability": 25
   }
 }
 ```
 
-### Configuración de Probabilidades
-- **stockInfluenceFactor**: Qué tanto afecta el stock a la probabilidad (0.0-1.0)
-- **minProbability**: Probabilidad mínima para cualquier premio activo
-- **maxProbability**: Probabilidad máxima permitida
-- **lastWinInfluence**: Reducción de probabilidad para el último ganador
+### Parámetros Configurables
+- **name**: Nombre del premio mostrado
+- **description**: Descripción detallada
+- **icon**: Emoji o icono visual
+- **isPhysicalPrize**: true para premios físicos, false para digitales
+- **stock**: Cantidad disponible (-1 para ilimitado)
+- **probability**: Probabilidad de aparición (0-100)
 
-## 🎲 Cómo Funciona el Sistema de Probabilidades
+## 🌐 Integración con Google Sheets
 
-### Algoritmo de Selección
-1. **Probabilidad base** de cada premio
-2. **Ajuste por stock**: Menor stock = menor probabilidad
-3. **Penalización por repetición**: Último ganador tiene menor probabilidad
-4. **Aplicación de límites**: Min/Max probabilidades
-5. **Normalización**: Todas suman 100%
-6. **Selección aleatoria** basada en probabilidades calculadas
+### Método Recomendado
+1. **Exportar** usando "📈 Exportar para Google Sheets"
+2. **Abrir** Google Sheets
+3. **Importar** el archivo CSV:
+   - Archivo → Importar
+   - Subir → Seleccionar archivo
+   - Configurar separador: "Detectar automáticamente"
+   - Confirmar importación
 
-### Ejemplo Práctico
-```javascript
-// Estado inicial
-Mochilas: 10/10 stock → 15% probabilidad base
-Vasos: 20/20 stock → 25% probabilidad base
-Lapiceras: 40/40 stock → 35% probabilidad base
-Sigue Participando: ∞ → 25% probabilidad base
+### Automatización (Opcional)
+Para actualizaciones automáticas, considera:
+- Google Apps Script para sincronización
+- Webhooks para notificaciones en tiempo real
+- API de Google Sheets para integración directa
 
-// Después de ganar 5 mochilas
-Mochilas: 5/10 stock → 10.5% probabilidad (reducida por stock)
-Vasos: 20/20 stock → 27% probabilidad (aumentada por normalización)
-Lapiceras: 40/40 stock → 37.5% probabilidad
-Sigue Participando: ∞ → 25% probabilidad
-```
+## 🚀 Despliegue en Producción
 
-## 💻 API del Sistema
+### ✅ **Servidor UCASAL**
+- **URL**: `https://www.ucasal.edu.ar/landing/wheel-of-fortune/`
+- **Compatibilidad**: ✅ Funciona perfectamente (sin PHP)
+- **Ventajas**: Carga más rápido, sin dependencias
 
-### Sistema de Premios
-```javascript
-// Acceder al sistema
-window.prizeSystem
+### ✅ **Servidores Estáticos**
+Funciona en cualquier servicio de hosting:
+- **Netlify** ✅
+- **Vercel** ✅ 
+- **GitHub Pages** ✅
+- **Firebase Hosting** ✅
+- **AWS S3 + CloudFront** ✅
 
-// Obtener estadísticas
-prizeSystem.getStatistics()
+### Optimizaciones
+1. **Compresión**: Habilitar gzip para archivos JS/CSS
+2. **CDN**: Servir assets desde CDN para mejor rendimiento
+3. **HTTPS**: Asegurar conexión SSL
+4. **Service Worker**: Funcionalidad offline (opcional)
 
-// Procesar un giro (interno)
-prizeSystem.processSpinResult()
+## 🔐 Seguridad y Privacidad
 
-// Calcular probabilidades actuales
-prizeSystem.calculateDynamicProbabilities()
+### Datos Protegidos
+- Los datos se almacenan **solo en el navegador del usuario**
+- **No se envían** a servidores externos
+- **Control total** del usuario sobre sus datos
+- **Exportación** controlada por el administrador
 
-// Ajustar stock manualmente
-prizeSystem.adjustStock('mochilas', 15)
+### Consideraciones
+- **localStorage**: Limitado a ~5-10MB por dominio
+- **Privacidad**: Los datos no salen del navegador
+- **Backup**: Recomendable exportar datos regularmente
 
-// Resetear inventario
-prizeSystem.resetInventory()
+## 🔄 Sistema de Backup
 
-// Exportar datos
-prizeSystem.exportData()
-```
+### Backup Automático
+- **Frecuencia**: Cada 10 minutos si hay datos
+- **Almacenamiento**: localStorage separado
+- **Restauración**: Disponible desde panel de administración
 
-### Panel de Administración
-```javascript
-// Funciones de administración
-prizeAdmin.getFullStats()           // Estadísticas completas
-prizeAdmin.adjustStock(premio, qty) // Ajustar stock
-prizeAdmin.simulateSpins(10)        // Simular giros
-prizeAdmin.resetInventory()         // Resetear todo
-prizeAdmin.exportData()             // Exportar datos
-prizeAdmin.togglePanel()            // Mostrar/ocultar panel
+### Backup Manual
+1. **Crear Backup**: Botón "💾 Crear Backup" en panel admin
+2. **Restaurar**: Botón "🔄 Restaurar Backup" con confirmación
+3. **Exportar**: JSON completo como backup externo
 
-// Análisis de datos
-dataAnalysis.analyzePrizeDistribution() // Distribución de premios
-dataAnalysis.calculateEfficiency()     // Eficiencia del sistema
-```
+## 🆘 Solución de Problemas
 
-### Eventos del Sistema
-```javascript
-// Escuchar cuando se gana un premio
-document.addEventListener('prizeWon', (event) => {
-    const { prize, isPhysicalPrize, stockRemaining, totalSpins } = event.detail;
-    
-    if (isPhysicalPrize && stockRemaining === 0) {
-        console.log(`¡${prize.name} agotado!`);
-    }
-});
-```
+### Errores Comunes
 
-## 🔧 Personalización
+#### "Sistema no disponible"
+- **Causa**: localStorage bloqueado o error en JavaScript
+- **Solución**: Verificar permisos del navegador, actualizar página
 
-### Modificar Premios
-Edita `src/inventory.json` para cambiar:
-- Stock inicial de cada premio
-- Probabilidades base
-- Colores e iconos
-- Descripciones
+#### "No se pueden exportar datos"
+- **Causa**: Navegador bloquea descargas automáticas
+- **Solución**: Permitir descargas en configuración del navegador
 
-### Ajustar Comportamiento
-```javascript
-// En inventory.json, sección "settings"
-{
-  "stockInfluenceFactor": 0.3,  // Impacto del stock (0-1)
-  "minProbability": 0.05,       // Min 5%
-  "maxProbability": 0.60,       // Max 60%
-  "lastWinInfluence": 0.15      // Penalización por repetición
-}
-```
+#### "Datos perdidos al cambiar de navegador"
+- **Causa**: localStorage es específico por navegador/dispositivo
+- **Solución**: Exportar datos antes de cambiar dispositivos
 
-### Agregar Nuevos Premios
-```json
-{
-  "nuevo_premio": {
-    "name": "Nuevo Premio",
-    "stock": 5,
-    "initialStock": 5,
-    "baseProbability": 0.10,
-    "color": "#9b59b6",
-    "icon": "🎉",
-    "description": "Descripción del premio"
-  }
-}
-```
+### Contacto de Soporte
+Para asistencia técnica, contactar al equipo de desarrollo de UCASAL.
 
-## 📱 Características Técnicas
+## 📝 Changelog
 
-### Persistencia
-- **localStorage**: Inventario se guarda automáticamente
-- **Recuperación**: Datos persisten entre sesiones
-- **Backup**: Exportación manual de datos completos
+### v3.0.0 - Sistema Completamente JavaScript
+- ✅ **Eliminada dependencia de PHP** completamente
+- ✅ **Nuevo sistema de almacenamiento** en `leads-storage.js`
+- ✅ **Panel de administración mejorado** con filtros avanzados
+- ✅ **Sistema de backup automático** cada 10 minutos
+- ✅ **Funcionalidad de restauración** desde backups
+- ✅ **Estadísticas avanzadas** con desglose temporal
+- ✅ **Filtros en tiempo real** en panel de administración
+- ✅ **Compatible con servidores estáticos** (sin backend)
+- ✅ **Mejoras en exportación** con múltiples formatos
+- ✅ **Sistema de verificación** de integridad de datos
 
-### Alertas Automáticas
-- **Stock bajo**: Alerta cuando quedan ≤2 unidades
-- **Stock agotado**: Notificación inmediata
-- **Actualización visual**: Rueda se actualiza automáticamente
+### v2.0.0 - Sistema Simplificado
+- ✅ Eliminados archivos PHP innecesarios
+- ✅ Simplificado para usar JSON local
+- ✅ Agregadas opciones de exportación múltiple
+- ✅ Creado panel de administración
 
-### Seguridad
-- **Validación de datos**: Verificación de integridad del inventario
-- **Fallbacks**: Sistema por defecto si falla la carga
-- **Límites**: Probabilidades siempre dentro de rangos válidos
+### v1.0.0 - Versión Inicial
+- Rueda de la fortuna básica
+- Sistema de leads con MySQL
+- Funcionalidad de premios
+- Diseño responsive
 
-## 🎨 Interfaz de Usuario
+## 🎯 Ventajas del Nuevo Sistema
 
-### Rueda Principal
-- **500x500px** para máxima visibilidad
-- **Iconos y colores** distintivos por premio
-- **Indicador de stock** en cada sector
-- **Animación controlada** hacia el premio seleccionado
+### ✅ **Para Desarrolladores**
+- Sin configuración de servidor
+- Sin dependencias de backend
+- Fácil de desplegar
+- Funciona offline después de cargar
 
-### Panel de Administración
-- **Estadísticas en vivo**: Giros totales, premios otorgados
-- **Estado del inventario**: Stock actual y probabilidades
-- **Controles rápidos**: Export, reset, ocultar panel
-- **Alertas visuales**: Avisos de stock bajo/agotado
+### ✅ **Para Administradores**
+- Acceso inmediato a datos
+- Exportación instantánea
+- Filtros avanzados
+- Sistema de backup robusto
 
-## 📊 Reportes y Análisis
-
-### Datos Exportados
-```json
-{
-  "inventory": {/* Estado completo del inventario */},
-  "exportDate": "2024-01-15T10:30:00.000Z",
-  "probabilities": {/* Probabilidades actuales */}
-}
-```
-
-### Métricas Disponibles
-- **Total de giros realizados**
-- **Premios otorgados por tipo**
-- **Eficiencia del sistema** (% premios otorgados)
-- **Distribución estadística** de resultados
-- **Probabilidades actuales** por premio
-
-## 🛠️ Tecnologías
-
-- **Vanilla JavaScript** - Lógica del sistema
-- **HTML5 Canvas** - Renderizado de la rueda
-- **CSS3** - Animaciones y diseño responsive
-- **localStorage** - Persistencia de datos
-- **Parcel v2** - Build system moderno
-
-## 🎯 Casos de Uso
-
-### Eventos y Ferias
-- Control automático de inventario
-- Probabilidades ajustables según disponibilidad
-- Panel de administración para staff
-
-### Promociones Comerciales
-- Gestión de stock de productos promocionales
-- Estadísticas detalladas para análisis
-- Exportación de datos para reportes
-
-### Campañas de Marketing
-- Premios limitados para crear urgencia
-- Análisis de participación y engagement
-- Sistema escalable para diferentes productos
-
-## 🚀 Próximas Mejoras
-
-- [ ] **Base de datos**: Integración con backend
-- [ ] **Multi-idioma**: Soporte internacional
-- [ ] **Temas personalizables**: Diferentes diseños
-- [ ] **API REST**: Integración con sistemas externos
-- [ ] **Roles de usuario**: Admin, operador, viewer
-- [ ] **Programación de eventos**: Sorteos automáticos
+### ✅ **Para la Organización**
+- Reducción de costos de servidor
+- Mayor velocidad de carga
+- Independencia tecnológica
+- Fácil migración y respaldo
 
 ---
 
-## 🎉 ¡Comienza a Sortear!
-
-```bash
-npm start
-```
-
-El sistema está listo para usar. El panel de administración aparecerá automáticamente y podrás comenzar a realizar sorteos inmediatamente.
-
-**¡Que disfrutes sorteando premios con transparencia y control total!** 🎊
+🎡 **Rueda de la Fortuna UCASAL v3.0** - 100% JavaScript  
+🔗 **URL**: https://www.ucasal.edu.ar/landing/wheel-of-fortune/  
+💾 **Sin PHP, sin problemas** - Sistema completamente local

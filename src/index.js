@@ -196,7 +196,8 @@ function finishSpin() {
     isSpinning = false;
     angVel = 0;
     
-    // NO restaurar botón aún (se hará cuando el usuario decida)
+    // Forzar actualización del botón
+    rotate();
     
     // El modal ya se mostró durante la desaceleración
     // Solo mostrar si no se había mostrado antes (fallback)
@@ -205,6 +206,14 @@ function finishSpin() {
         showPrizeModal(currentResult);
         console.log('🎁 Modal mostrado como fallback al finalizar');
     }
+    
+    // Fallback adicional: si no hay modal después de 2 segundos, resetear
+    setTimeout(() => {
+        if (isSpinning === false && spinEl.textContent === 'GIRANDO...') {
+            console.log('⚠️ Detectado estado buggeado, reseteando...');
+            resetSpinButton();
+        }
+    }, 2000);
 }
 
 function showPrizeModal(result) {
@@ -258,15 +267,14 @@ function rotate() {
     const sector = sectors[getIndex()];
     ctx.canvas.style.transform = `rotate(${ang - PI / 2}rad)`;
     
-    if (!isSpinning && currentResult) {
-        spinEl.textContent = 'GIRAR';
-        spinEl.style.background = sector.color;
-    } else if (isSpinning) {
+    // Simplificar la lógica del botón
+    if (isSpinning) {
         spinEl.textContent = 'GIRANDO...';
         spinEl.style.background = sector.color;
     } else {
         spinEl.textContent = 'GIRAR';
         spinEl.style.background = sector.color;
+        spinEl.style.pointerEvents = 'auto';
     }
 }
 
@@ -345,11 +353,27 @@ async function init() {
     rotate();
     frame(); // Start engine
     
-    // Event listener para el botón de girar
-    spinEl.addEventListener('click', () => {
+    // Event listeners para el botón de girar (compatibilidad completa con Safari/iOS)
+    const handleSpinClick = () => {
         if (!isSpinning) {
-            startControlledSpin();
+            // Mostrar modal de captura de datos antes del giro
+            if (window.userLeads) {
+                window.userLeads.showModal();
+            } else {
+                // Fallback si el sistema de leads no está disponible
+                startControlledSpin();
+            }
         }
+    };
+
+    // Múltiples event listeners para máxima compatibilidad
+    spinEl.addEventListener('click', handleSpinClick);
+    spinEl.addEventListener('touchend', (e) => {
+        e.preventDefault(); // Prevenir doble disparo en dispositivos táctiles
+        handleSpinClick();
+    });
+    spinEl.addEventListener('touchstart', (e) => {
+        e.preventDefault(); // Prevenir scroll accidental
     });
     
     console.log('🎮 Rueda de premios inicializada');
@@ -371,7 +395,9 @@ window.wheelOfFortune = {
     getSectors: () => [...sectors],
     updateSectors: updateWheelSectors,
     isSpinning: () => isSpinning,
-    getLastResult: () => currentResult
+    getLastResult: () => currentResult,
+    startSpin: startControlledSpin,
+    resetButton: resetSpinButton
 };
 
 // Funciones para el modal de premios
@@ -390,6 +416,11 @@ function createPrizeModal() {
 function acceptPrize() {
     // Aplicar el resultado al sistema (descuento de stock, estadísticas)
     window.prizeSystem.applyPrizeResult(currentResult);
+    
+    // Registrar en el sistema de leads si está disponible
+    if (window.userLeads) {
+        window.userLeads.registerPrize(currentResult);
+    }
     
     // Cerrar modal
     closePrizeModal();
@@ -410,27 +441,20 @@ function acceptPrize() {
 }
 
 function retryPrize() {
-    console.log('🔄 Reintentando - Generando nuevo premio...');
+    console.log('🔄 Reintentando - Ejecutando nuevo giro...');
     
     // Cerrar modal actual
     closePrizeModal();
     
-    // Generar nuevo resultado (sin aplicar aún)
-    const newPrizeResult = window.prizeSystem.selectPrize();
-    const newPrizeData = window.prizeSystem.inventory.prizes[newPrizeResult];
+    // Restaurar botón de giro
+    spinEl.textContent = 'GIRAR';
+    spinEl.style.pointerEvents = 'auto';
     
-    currentResult = {
-        key: newPrizeResult,
-        prize: newPrizeData,
-        isPhysicalPrize: newPrizeData.stock !== -1,
-        stockRemaining: newPrizeData.stock,
-        totalSpins: window.prizeSystem.inventory.statistics.totalSpins + 1
-    };
-    
-    // Mostrar nuevo modal después de un breve delay
+    // Pequeña pausa para que se vea el cierre del modal
     setTimeout(() => {
-        showPrizeModal(currentResult);
-    }, 500);
+        // Ejecutar nuevo giro directamente (sin pedir datos nuevamente)
+        startControlledSpin();
+    }, 300);
 }
 
 function closePrizeModal() {
@@ -452,4 +476,24 @@ if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
 } else {
     init();
+}
+
+// Función para resetear estado del botón si se queda buggeado
+function resetSpinButton() {
+    isSpinning = false;
+    angVel = 0;
+    modalShown = false;
+    currentResult = null;
+    
+    spinEl.textContent = 'GIRAR';
+    spinEl.style.pointerEvents = 'auto';
+    
+    // Cerrar modal si está abierto
+    const modal = document.getElementById('prizeModal');
+    if (modal) {
+        modal.style.display = 'none';
+        modal.classList.remove('show');
+    }
+    
+    console.log('🔧 Estado del botón reseteado');
 }
