@@ -12,6 +12,15 @@ build/
 .cache/
 .parcel-cache/
 
+# ⚠️ ARCHIVOS MUY PESADOS - ELECTRON BUILDER
+release/
+*.exe
+*.dmg
+*.AppImage
+*.deb
+*.rpm
+*.snap
+
 # Variables de entorno
 .env
 .env.local
