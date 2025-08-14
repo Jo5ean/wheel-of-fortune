@@ -253,10 +253,7 @@ function updateAdminUI() {
                         </button>
                     </div>
                     
-                    <div class="stock-status">
-                        <span class="status-value ${statusClass}">${statusText}</span>
-                        ${isSigueParticipando ? '<span style="font-size: 0.7rem; color: #6c757d;">(Fijo)</span>' : ''}
-                    </div>
+                   
                 </div>
                 
                 ${isSigueParticipando ? '<div style="font-size: 0.75rem; color: #6c757d; text-align: center; margin-top: 8px;">⚠️ Este premio siempre tiene stock infinito</div>' : ''}
@@ -495,6 +492,9 @@ const prizeAdmin = {
             console.log(`📝 Stock de ${prizeKey} establecido a ${numValue}`);
         }
     },
+    
+    // Actualizar el panel de administración
+    updateAdminUI: updateAdminUI,
     
     // Mostrar/ocultar panel
     togglePanel: () => {

@@ -1,16 +1,22 @@
 {
   "name": "wheel-of-fortune",
-  "version": "1.0.0",
+  "version": "1.0.0", 
   "description": "Un juego de rueda de la fortuna interactivo",
+  "author": "InnovaLab",
   "source": "index.html",
   "scripts": {
     "start": "parcel index.html --open",
-    "dev": "parcel index.html --open",
-    "build": "parcel build index.html --public-url ./"
+    "dev": "parcel index.html --open", 
+    "build-web": "parcel build index.html --public-url ./",
+    "electron": "electron .",
+    "electron-dev": "npm run build-web && electron .",
+    "pack-windows": "npm run build-web && electron-builder --config electron-builder.json --win",
+    "pack-all": "npm run build-web && electron-builder --config electron-builder.json --win --linux --mac"
   },
-  "dependencies": {},
   "devDependencies": {
-    "parcel": "^2.12.0"
+    "parcel": "^2.12.0",
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
   },
   "keywords": ["game", "wheel", "fortune", "javascript", "canvas"]
 }

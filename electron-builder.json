@@ -1,0 +1,26 @@
+{
+  "appId": "com.innovalab.wheel-of-fortune",
+  "productName": "Ruleta de la Fortuna", 
+  "directories": {
+    "output": "release"
+  },
+  "files": [
+    "dist/**/*",
+    "electron-main.js",
+    "package.json"
+  ],
+  "extraMetadata": {
+    "main": "electron-main.js"
+  },
+  "win": {
+    "target": "nsis",
+    "sign": null
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true
+  },
+  "forceCodeSigning": false
+}

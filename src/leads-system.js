@@ -10,20 +10,20 @@ class LeadsSystem {
         this.initializeEvents();
     }
 
-    // Cargar todos los leads desde Firebase
+    // Cargar todos los leads desde sistema local
     async loadLeads() {
         try {
-            console.log('📡 Cargando leads desde Firebase...');
+            console.log('📡 Cargando leads desde sistema local...');
             
-            // Esperar a que Firebase esté listo
-            if (window.firebaseStorage && window.firebaseStorage.initialized) {
-                this.storage = window.firebaseStorage;
+            // Esperar a que el sistema local esté listo
+            if (window.localStorageSystem && window.localStorageSystem.initialized) {
+                this.storage = window.localStorageSystem;
                 const result = this.storage.getAllLeads();
                 this.leads = result.leads || [];
                 console.log(`📊 Leads cargados: ${this.leads.length} registros (${result.storage})`);
             } else {
                 // Fallback a localStorage tradicional
-                console.log('⚠️ Firebase no disponible, usando localStorage...');
+                console.log('⚠️ Sistema local no disponible, usando localStorage básico...');
                 this.loadFromLocalStorage();
             }
             
@@ -45,15 +45,15 @@ class LeadsSystem {
         }
     }
 
-    // Guardar leads usando Firebase
+    // Guardar leads usando sistema local
     async saveLeads() {
         try {
             if (this.storage) {
-                // Usar Firebase
+                // Usar sistema local
                 const result = await this.storage.addLead(this.currentUserData);
                 if (result.success) {
                     this.leads = this.storage.leads;
-                    console.log(`🔥 Lead guardado: ${result.message} (${result.storage})`);
+                    console.log(`� Lead guardado: ${result.message} (${result.storage})`);
                     return true;
                 } else {
                     throw new Error(result.error || 'Error guardando lead');
@@ -97,15 +97,15 @@ class LeadsSystem {
             }
         });
 
-        // Escuchar cuando Firebase esté listo
+        // Escuchar cuando el sistema local esté listo
         document.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => {
-                if (window.firebaseStorage && window.firebaseStorage.initialized) {
-                    this.storage = window.firebaseStorage;
+                if (window.localStorageSystem && window.localStorageSystem.initialized) {
+                    this.storage = window.localStorageSystem;
                     this.loadLeads();
-                    console.log('🔗 Conectado al sistema Firebase');
+                    console.log('🔗 Conectado al sistema local de almacenamiento');
                 }
-            }, 1000); // Dar más tiempo para Firebase
+            }, 1000); // Dar tiempo para que se inicialice
         });
     }
 
@@ -292,13 +292,20 @@ class LeadsSystem {
         };
         this.currentUserData.prizeTimestamp = new Date().toISOString();
 
-        // Guardar usando Firebase
+        // Guardar usando sistema local
         try {
             const saved = await this.saveLeads();
             if (saved) {
-                console.log('🔥 Lead guardado exitosamente en Firebase');
+                console.log('� Lead guardado exitosamente en sistema local');
+                
                 // Recargar leads para sincronizar
                 await this.loadLeads();
+                
+                // Notificar al sistema local sobre el premio ganado
+                if (window.localStorageSystem) {
+                    window.localStorageSystem.updatePrizeStatistics(prizeResult);
+                }
+                
             } else {
                 throw new Error('Error guardando lead');
             }
@@ -323,7 +330,7 @@ class LeadsSystem {
     // Obtener estadísticas de leads
     getLeadsStatistics() {
         if (this.storage) {
-            // Usar estadísticas de Firebase
+            // Usar estadísticas del sistema local
             return this.storage.getStatistics();
         }
 
@@ -702,12 +709,12 @@ class LeadsSystem {
 
     // Limpiar todos los leads (con confirmación)
     clearAllLeads() {
-        if (confirm('⚠️ ¿Estás seguro de que quieres eliminar TODOS los leads? Esta acción eliminará datos del servidor Firebase.')) {
+        if (confirm('⚠️ ¿Estás seguro de que quieres eliminar TODOS los leads? Esta acción eliminará todos los datos locales.')) {
             if (this.storage && this.storage.clearAllLeads) {
                 this.storage.clearAllLeads().then(result => {
                     if (result.success) {
                         this.leads = [];
-                        console.log('🗑️ Todos los leads han sido eliminados');
+                        console.log('🗑️ Todos los leads han sido eliminados del sistema local');
                     } else {
                         console.error('❌ Error eliminando leads:', result.error);
                     }

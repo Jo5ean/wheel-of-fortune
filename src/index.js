@@ -422,6 +422,11 @@ function acceptPrize() {
         window.userLeads.registerPrize(currentResult);
     }
     
+    // Actualizar el panel de administración
+    if (window.prizeAdmin && window.prizeAdmin.updateAdminUI) {
+        window.prizeAdmin.updateAdminUI();
+    }
+    
     // Cerrar modal
     closePrizeModal();
     
