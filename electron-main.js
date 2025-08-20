@@ -20,8 +20,8 @@ function createWindow() {
         show: false // No mostrar hasta que esté listo
     });
 
-    // Cargar la aplicación desde dist
-    const indexPath = path.join(__dirname, 'dist/index.html');
+    // Cargar la aplicación desde dist-desktop
+    const indexPath = path.join(__dirname, 'dist-desktop/index.html');
     mainWindow.loadFile(indexPath);
 
     // Mostrar ventana cuando esté listo

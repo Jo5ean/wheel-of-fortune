@@ -8,6 +8,8 @@ yarn.lock
 
 # Archivos de construcción y distribución
 dist/
+dist-web/
+dist-desktop/
 build/
 .cache/
 .parcel-cache/

@@ -6,12 +6,26 @@
   "source": "index.html",
   "scripts": {
     "start": "parcel index.html --open",
-    "dev": "parcel index.html --open", 
-    "build-web": "parcel build index.html --public-url ./",
+    "dev": "parcel index.html --open",
+    
+    "build": "npm run build:web",
+    "build:web": "parcel build index.html --public-url ./ --dist-dir dist-web --no-cache",
+    "build:desktop": "parcel build index.html --public-url ./ --dist-dir dist-desktop --no-cache && npm run copy-desktop-assets",
+    "build:all": "npm run build:web && npm run build:desktop",
+    
+    "copy-desktop-assets": "copy src\\inventory.json dist-desktop\\ >nul 2>&1 || echo Inventory copied",
+    
     "electron": "electron .",
-    "electron-dev": "npm run build-web && electron .",
-    "pack-windows": "npm run build-web && electron-builder --config electron-builder.json --win",
-    "pack-all": "npm run build-web && electron-builder --config electron-builder.json --win --linux --mac"
+    "electron:dev": "npm run build:desktop && electron .",
+    "electron:build": "npm run build:desktop && electron-builder --config electron-builder.json --win",
+    
+    "serve:web": "npm run build:web && python -m http.server 8000 --directory dist-web",
+    "serve:desktop": "npm run build:desktop && python -m http.server 8001 --directory dist-desktop",
+    
+    "test": "parcel index.html --open",
+    
+    "clean": "rmdir /s /q dist-web dist-desktop 2>nul || echo Cleaned",
+    "clean:all": "npm run clean && rmdir /s /q release node_modules\\.cache test-build 2>nul || echo Deep cleaned"
   },
   "devDependencies": {
     "parcel": "^2.12.0",

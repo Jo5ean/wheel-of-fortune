@@ -808,7 +808,7 @@ function initAdminSystem() {
         console.log('🎮 Sistema de administración cargado');
         console.log('💡 Comandos disponibles:');
         console.log('  - prizeAdmin.getFullStats() - Ver estadísticas completas');
-        console.log('  - prizeAdmin.adjustStock("mochilas", 5) - Ajustar stock');
+        console.log('  - prizeAdmin.adjustStock("lapices", 5) - Ajustar stock');
         console.log('  - prizeAdmin.simulateSpins(10) - Simular giros');
         console.log('  - dataAnalysis.analyzePrizeDistribution() - Analizar distribución');
         console.log('  - dataAnalysis.calculateEfficiency() - Ver eficiencia');

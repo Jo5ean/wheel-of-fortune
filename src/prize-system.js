@@ -15,8 +15,26 @@ class PrizeSystem {
             // Intentar cargar desde localStorage primero
             const savedData = localStorage.getItem(this.storageKey);
             if (savedData) {
-                this.inventory = JSON.parse(savedData);
-                console.log('📦 Inventario cargado desde localStorage');
+                const savedInventory = JSON.parse(savedData);
+                
+                // Verificar si el inventario tiene la estructura nueva (5 premios)
+                const expectedPrizes = ['lapices', 'vasos', 'calcomanias', 'llaveros', 'sigue_participando'];
+                const currentPrizes = Object.keys(savedInventory.prizes || {});
+                const hasNewStructure = expectedPrizes.every(prize => currentPrizes.includes(prize));
+                
+                if (hasNewStructure && currentPrizes.length === 5) {
+                    this.inventory = savedInventory;
+                    console.log('📦 Inventario cargado desde localStorage (estructura actualizada)');
+                } else {
+                    console.log('🔄 Estructura de inventario obsoleta, cargando desde archivo...');
+                    // Limpiar localStorage obsoleto
+                    localStorage.removeItem(this.storageKey);
+                    // Cargar desde archivo JSON inicial
+                    const response = await fetch('./src/inventory.json');
+                    this.inventory = await response.json();
+                    this.saveInventory();
+                    console.log('📦 Inventario actualizado desde archivo inicial');
+                }
             } else {
                 // Cargar desde archivo JSON inicial
                 const response = await fetch('./src/inventory.json');
@@ -39,33 +57,37 @@ class PrizeSystem {
     createDefaultInventory() {
         this.inventory = {
             prizes: {
-                mochilas: {
-                    name: "Mochila", stock: 10, initialStock: 10,
-                    baseProbability: 0.15, color: "#e74c3c", icon: "🎒"
+                lapices: {
+                    name: "Lápices", stock: 50, initialStock: 50,
+                    baseProbability: 0.15, color: "#e74c3c", icon: "✏️"
                 },
                 vasos: {
-                    name: "Vaso", stock: 20, initialStock: 20,
-                    baseProbability: 0.25, color: "#3498db", icon: "🥤"
+                    name: "Vasos", stock: 70, initialStock: 70,
+                    baseProbability: 0.20, color: "#3498db", icon: "🥤"
                 },
-                lapiceras: {
-                    name: "Lapicera", stock: 40, initialStock: 40,
-                    baseProbability: 0.35, color: "#f39c12", icon: "✏️"
+                calcomanias: {
+                    name: "Calcomanías", stock: 300, initialStock: 300,
+                    baseProbability: 0.45, color: "#f39c12", icon: "🌟"
+                },
+                llaveros: {
+                    name: "Llaveros", stock: 110, initialStock: 110,
+                    baseProbability: 0.25, color: "#9b59b6", icon: "🔑"
                 },
                 sigue_participando: {
                     name: "Sigue Participando", stock: -1, initialStock: -1,
-                    baseProbability: 0.25, color: "#95a5a6", icon: "🔄"
+                    baseProbability: 0.05, color: "#95a5a6", icon: "🔄"
                 }
             },
             settings: {
                 stockInfluenceFactor: 0.3,
-                minProbability: 0.05,
+                minProbability: 0.02,
                 maxProbability: 0.60,
                 lastWinInfluence: 0.15
             },
             statistics: {
                 totalSpins: 0,
                 prizesWon: {
-                    mochilas: 0, vasos: 0, lapiceras: 0, sigue_participando: 0
+                    lapices: 0, vasos: 0, calcomanias: 0, llaveros: 0, sigue_participando: 0
                 }
             }
         };
@@ -277,7 +299,7 @@ class PrizeSystem {
         
         this.inventory.statistics.totalSpins = 0;
         this.inventory.statistics.prizesWon = {
-            mochilas: 0, vasos: 0, lapiceras: 0, sigue_participando: 0
+            lapices: 0, vasos: 0, calcomanias: 0, llaveros: 0, sigue_participando: 0
         };
         
         this.lastWinner = null;
@@ -316,6 +338,30 @@ class PrizeSystem {
         
         URL.revokeObjectURL(url);
         console.log('📁 Datos exportados');
+    }
+
+    // Forzar recarga del inventario desde archivo JSON
+    async forceReloadInventory() {
+        try {
+            console.log('🔄 Forzando recarga del inventario...');
+            localStorage.removeItem(this.storageKey);
+            
+            const response = await fetch('./src/inventory.json');
+            this.inventory = await response.json();
+            this.saveInventory();
+            
+            console.log('✅ Inventario recargado exitosamente:', this.inventory);
+            
+            // Notificar a la rueda para actualizar sectores
+            if (window.wheelOfFortune && window.wheelOfFortune.updateSectors) {
+                window.wheelOfFortune.updateSectors();
+            }
+            
+            return true;
+        } catch (error) {
+            console.error('❌ Error recargando inventario:', error);
+            return false;
+        }
     }
 }
 

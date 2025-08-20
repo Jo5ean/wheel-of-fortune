@@ -83,13 +83,14 @@ function updateWheelSectors() {
 }
 
 function calculateTargetAngle(targetSectorIndex) {
-    // SOLUCIÓN CORRECTA: Encontrar un ángulo que haga getIndex() = targetSectorIndex
-    // Basado en análisis real: rangos donde cada sector es válido para getIndex()
+    // SOLUCIÓN CORRECTA para 5 sectores: Encontrar un ángulo que haga getIndex() = targetSectorIndex
+    // Cada sector ocupa 360°/5 = 72° del círculo
     const validRangesForGetIndex = {
-        0: { min: 271, max: 360 },  // Mochila: 271°-360° (+ 0°)
-        1: { min: 181, max: 270 },  // Vaso: 181°-270°  
-        2: { min: 91, max: 180 },   // Lapicera: 91°-180°
-        3: { min: 1, max: 90 }      // Sigue Participando: 1°-90°
+        0: { min: 289, max: 360 },  // Lápices: ~289°-360° (+ 0°)
+        1: { min: 217, max: 288 },  // Vasos: ~217°-288°
+        2: { min: 145, max: 216 },  // Calcomanías: ~145°-216°  
+        3: { min: 73, max: 144 },   // Llaveros: ~73°-144°
+        4: { min: 1, max: 72 }      // Sigue Participando: ~1°-72°
     };
     
     const range = validRangesForGetIndex[targetSectorIndex];
@@ -101,7 +102,7 @@ function calculateTargetAngle(targetSectorIndex) {
     // Elegir ángulo aleatorio en el rango válido para getIndex()
     let chosenAngle;
     if (targetSectorIndex === 0) {
-        // Mochila: elegir entre 0° o 271°-360°
+        // Lápices: elegir entre 0° o 289°-360°
         chosenAngle = Math.random() > 0.5 ? 0 : rand(range.min, range.max);
     } else {
         chosenAngle = rand(range.min, range.max);
@@ -115,7 +116,7 @@ function calculateTargetAngle(targetSectorIndex) {
     // VERIFICACIÓN: comprobar que getIndex() devuelva lo esperado
     const finalAngle = targetAngleRad + extraRotations;
     const finalAngleNormalized = finalAngle % TAU;
-    const expectedIndex = Math.floor(4 - (finalAngleNormalized / TAU) * 4) % 4;
+    const expectedIndex = Math.floor(5 - (finalAngleNormalized / TAU) * 5) % 5;
     
     console.log(`🎯 Sector objetivo: ${targetSectorIndex}`);
     console.log(`📐 Ángulo elegido: ${chosenAngle.toFixed(1)}°`);

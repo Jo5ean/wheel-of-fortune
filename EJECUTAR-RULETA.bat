@@ -14,23 +14,23 @@ echo    ╚═══════════════════════
 echo.
 
 REM Verificar si el script se ejecuta desde la carpeta correcta
-if not exist "dist" (
-    echo ❌ ERROR: Carpeta 'dist' no encontrada.
+if not exist "dist-web" (
+    echo ❌ ERROR: Carpeta 'dist-web' no encontrada.
     echo.
     echo 📝 SOLUCIÓN:
     echo    1. Asegúrate de ejecutar este archivo desde la carpeta del proyecto
-    echo    2. O ejecuta primero: npm run build-web
+    echo    2. O ejecuta primero: npm run build:web
     echo.
     pause
     exit /b 1
 )
 
-echo ✅ Carpeta 'dist' encontrada correctamente
+echo ✅ Carpeta 'dist-web' encontrada correctamente
 echo 📊 Analizando archivos...
 
-REM Contar archivos en dist
+REM Contar archivos en dist-web
 set fileCount=0
-for /f %%A in ('dir "dist" /a-d /s /b ^| find /c /v ""') do set fileCount=%%A
+for /f %%A in ('dir "dist-web" /a-d /s /b ^| find /c /v ""') do set fileCount=%%A
 echo 📁 Archivos detectados: !fileCount!
 
 echo.
@@ -52,7 +52,7 @@ for /L %%i in (8000,1,8010) do (
 :found_port
 echo 🔍 Puerto detectado: !port!
 echo 🌐 URL de acceso: http://localhost:!port!
-echo 📂 Directorio: %cd%\dist
+echo 📂 Directorio: %cd%\dist-web
 echo.
 
 REM Función para detectar navegador
@@ -74,8 +74,8 @@ echo 💡 Para cerrar el servidor: Presiona Ctrl+C
 echo.
 timeout /t 3 /nobreak >nul
 
-REM Cambiar al directorio dist
-cd /d "%~dp0dist"
+REM Cambiar al directorio dist-web
+cd /d "%~dp0dist-web"
 
 REM Crear archivo temporal para servidor
 echo import http.server > temp_server.py
