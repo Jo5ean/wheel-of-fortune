@@ -274,7 +274,7 @@ function rotate() {
         spinEl.style.background = sector.color;
     } else {
         spinEl.textContent = 'GIRAR';
-        spinEl.style.background = sector.color;
+        spinEl.style.background = '#3498db';
         spinEl.style.pointerEvents = 'auto';
     }
 }

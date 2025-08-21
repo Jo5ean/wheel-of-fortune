@@ -57,37 +57,25 @@ class PrizeSystem {
     createDefaultInventory() {
         this.inventory = {
             prizes: {
-                lapices: {
-                    name: "Lápices", stock: 50, initialStock: 50,
-                    baseProbability: 0.15, color: "#e74c3c", icon: "✏️"
-                },
                 vasos: {
-                    name: "Vasos", stock: 70, initialStock: 70,
-                    baseProbability: 0.20, color: "#3498db", icon: "🥤"
-                },
-                calcomanias: {
-                    name: "Calcomanías", stock: 300, initialStock: 300,
-                    baseProbability: 0.45, color: "#f39c12", icon: "🌟"
-                },
-                llaveros: {
-                    name: "Llaveros", stock: 110, initialStock: 110,
-                    baseProbability: 0.25, color: "#9b59b6", icon: "🔑"
+                    name: "Vasos", stock: 20, initialStock: 20,
+                    baseProbability: 0.50, color: "#3498db", icon: "🥤"
                 },
                 sigue_participando: {
                     name: "Sigue Participando", stock: -1, initialStock: -1,
-                    baseProbability: 0.05, color: "#95a5a6", icon: "🔄"
+                    baseProbability: 0.50, color: "#e74c3c", icon: "🔄"
                 }
             },
             settings: {
-                stockInfluenceFactor: 0.3,
-                minProbability: 0.02,
-                maxProbability: 0.60,
-                lastWinInfluence: 0.15
+                stockInfluenceFactor: 0.6,
+                minProbability: 0.05,
+                maxProbability: 0.95,
+                lastWinInfluence: 0.35
             },
             statistics: {
                 totalSpins: 0,
                 prizesWon: {
-                    lapices: 0, vasos: 0, calcomanias: 0, llaveros: 0, sigue_participando: 0
+                    vasos: 0, sigue_participando: 0
                 }
             }
         };
@@ -235,28 +223,34 @@ class PrizeSystem {
         console.log('✅ Premio aplicado al sistema:', selectedPrize);
     }
 
-    // Obtener sectores para la rueda
+    // Obtener sectores para la rueda (6 sectores alternando: vaso | sigue | vaso | sigue | vaso | sigue)
     getWheelSectors() {
-        const sectors = [];
+        const prizes = this.inventory.prizes;
+        // Alternancia fija: 3 vasos y 3 sigue participando
+        const sectorOrder = ['vasos', 'sigue_participando', 'vasos', 'sigue_participando', 'vasos', 'sigue_participando'];
         
-        for (const [key, prize] of Object.entries(this.inventory.prizes)) {
-            // Solo incluir premios con stock disponible o ilimitados
-            if (prize.stock !== 0) {
-                sectors.push({
-                    id: key,
-                    color: prize.color,
-                    label: prize.name,
-                    icon: prize.icon,
-                    value: prize,
-                    stockInfo: prize.stock > 0 ? `(${prize.stock})` : ''
-                });
+        const sectors = sectorOrder.map(key => {
+            const prize = prizes[key];
+            // Si el stock de vasos es 0, mostrar solo sigue_participando
+            if (key === 'vasos' && prize.stock === 0) {
+                return {
+                    id: 'sigue_participando',
+                    color: prizes['sigue_participando'].color,
+                    label: prizes['sigue_participando'].name,
+                    icon: prizes['sigue_participando'].icon,
+                    value: prizes['sigue_participando'],
+                    stockInfo: ''
+                };
             }
-        }
-        
-        // Si no hay premios físicos disponibles, forzar "Sigue Participando"
-        if (sectors.length === 1 && sectors[0].id === 'sigue_participando') {
-            console.log('⚠️ Solo queda "Sigue Participando" disponible');
-        }
+            return {
+                id: key,
+                color: prize.color,
+                label: prize.name,
+                icon: prize.icon,
+                value: prize,
+                stockInfo: key === 'vasos' && prize.stock > 0 ? `(${prize.stock})` : ''
+            };
+        });
         
         return sectors;
     }

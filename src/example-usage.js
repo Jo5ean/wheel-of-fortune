@@ -209,57 +209,43 @@ function updateAdminUI() {
     const probabilities = window.prizeSystem.calculateDynamicProbabilities();
     
     let stockInfo = '';
-    for (const [key, prize] of Object.entries(window.prizeSystem.inventory.prizes)) {
-        const prob = (probabilities[key] * 100).toFixed(1);
-        const isSigueParticipando = key === 'sigue_participando';
-        const isDisabled = isSigueParticipando;
-        
-        let statusClass = 'available';
-        let statusText = '✅ Disponible';
-        
-        if (prize.stock === -1) {
-            statusClass = 'infinite';
-            statusText = '∞ Infinito';
-        } else if (prize.stock === 0) {
-            statusClass = 'out';
-            statusText = '❌ Agotado';
-        } else if (prize.stock <= 2) {
-            statusClass = 'low';
-            statusText = `⚠️ ${prize.stock}`;
-        } else {
-            statusText = `✅ ${prize.stock}`;
-        }
-        
-        stockInfo += `
-            <div class="inventory-item" style="${isDisabled ? 'opacity: 0.7;' : ''}">
-                <div class="inventory-header">
-                    <span class="inventory-name">${prize.icon} ${prize.name}</span>
-                    <span class="inventory-probability">${prob}%</span>
-                </div>
-                
-                <div class="inventory-controls">
-                    <div class="stock-controls">
-                        <button class="stock-control-btn decrease" onclick="prizeAdmin.updateStock('${key}', -1)" ${prize.stock <= 0 || isSigueParticipando ? 'disabled' : ''}>
-                            −
-                        </button>
-                        <input type="text" 
-                               class="stock-input" 
-                               value="${isSigueParticipando ? '∞' : prize.stock}" 
-                               ${isSigueParticipando ? 'readonly' : ''}
-                               onchange="prizeAdmin.setStock('${key}', this.value)"
-                               onkeypress="return event.charCode >= 48 && event.charCode <= 57">
-                        <button class="stock-control-btn increase" onclick="prizeAdmin.updateStock('${key}', 1)" ${isSigueParticipando ? 'disabled' : ''}>
-                            +
-                        </button>
-                    </div>
-                    
-                   
-                </div>
-                
-                ${isSigueParticipando ? '<div style="font-size: 0.75rem; color: #6c757d; text-align: center; margin-top: 8px;">⚠️ Este premio siempre tiene stock infinito</div>' : ''}
+    // Mostrar vasos (editable)
+    const vasos = window.prizeSystem.inventory.prizes['vasos'];
+    const probVasos = (probabilities['vasos'] * 100).toFixed(1);
+    stockInfo += `
+        <div class="inventory-item">
+            <div class="inventory-header">
+                <span class="inventory-name">${vasos.icon} ${vasos.name}</span>
+                <span class="inventory-probability">${probVasos}%</span>
             </div>
-        `;
-    }
+            <div class="inventory-controls">
+                <div class="stock-controls">
+                    <button class="stock-control-btn decrease" onclick="prizeAdmin.updateStock('vasos', -1)" ${vasos.stock <= 0 ? 'disabled' : ''}>−</button>
+                    <input type="text" class="stock-input" value="${vasos.stock}" onchange="prizeAdmin.setStock('vasos', this.value)" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
+                    <button class="stock-control-btn increase" onclick="prizeAdmin.updateStock('vasos', 1)">+</button>
+                </div>
+            </div>
+        </div>
+    `;
+    // Mostrar sigue participando (readonly, disabled)
+    const sigue = window.prizeSystem.inventory.prizes['sigue_participando'];
+    const probSigue = (probabilities['sigue_participando'] * 100).toFixed(1);
+    stockInfo += `
+        <div class="inventory-item" style="opacity:0.7;">
+            <div class="inventory-header">
+                <span class="inventory-name">${sigue.icon} ${sigue.name}</span>
+                <span class="inventory-probability">${probSigue}%</span>
+            </div>
+            <div class="inventory-controls">
+                <div class="stock-controls">
+                    <button class="stock-control-btn decrease" disabled>−</button>
+                    <input type="text" class="stock-input" value="∞" readonly>
+                    <button class="stock-control-btn increase" disabled>+</button>
+                </div>
+            </div>
+            <div style="font-size: 0.75rem; color: #6c757d; text-align: center; margin-top: 8px;">⚠️ Este premio siempre tiene stock infinito</div>
+        </div>
+    `;
     
     adminPanel.innerHTML = `
         <div class="admin-panel-header">
