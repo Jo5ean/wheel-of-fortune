@@ -284,10 +284,8 @@ function showPrizeResult(result) {
     
     if (resultEl) {
         let stockText = '';
-        if (isPhysicalPrize && stockRemaining !== -1) {
-            stockText = stockRemaining > 0 ? 
-                `<p style="font-size: 0.9em; opacity: 0.9;">Quedan ${stockRemaining} disponibles</p>` :
-                `<p style="font-size: 0.9em; color: #ff6b6b;"><strong>¡ÚLTIMO DISPONIBLE!</strong></p>`;
+        if (isPhysicalPrize && stockRemaining !== -1 && stockRemaining > 0) {
+            stockText = `<p style="font-size: 0.9em; opacity: 0.9;">Quedan ${stockRemaining} disponibles</p>`;
         }
         
         const isWin = prize.name !== 'Sigue Participando';
@@ -323,11 +321,9 @@ function showPrizeResult(result) {
     console.log('');
     console.log('🎯====== RESULTADO DEL GIRO ======🎯');
     console.log(`🎁 PREMIO: ${prize.name} ${prize.icon}`);
-    if (isPhysicalPrize) {
+    if (isPhysicalPrize && stockRemaining > 0) {
         console.log(`📦 STOCK RESTANTE: ${stockRemaining}`);
-        if (stockRemaining === 0) {
-            console.log('🚨 ¡ESTE PREMIO SE HA AGOTADO!');
-        } else if (stockRemaining <= 2) {
+        if (stockRemaining <= 2) {
             console.log('⚠️ ¡QUEDAN POCOS!');
         }
     }
@@ -385,7 +381,7 @@ document.addEventListener('prizeWon', (event) => {
     const { prize, isPhysicalPrize, stockRemaining } = event.detail;
     
     if (isPhysicalPrize && stockRemaining === 0) {
-        console.log(`⚠️ ¡${prize.name} agotado! Actualizando rueda...`);
+        console.log(`📦 ${prize.name} agotado - Actualizando sectores de la rueda...`);
         setTimeout(updateWheelSectors, 2000);
     }
 });

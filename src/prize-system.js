@@ -129,14 +129,17 @@ class PrizeSystem {
         for (const [key, prize] of Object.entries(prizes)) {
             let probability = prize.baseProbability;
             
+            // Si no hay stock, probabilidad es CERO absoluto
+            if (prize.stock === 0) {
+                probabilities[key] = 0;
+                continue;
+            }
+            
             // Ajustar por stock disponible (menos stock = menor probabilidad)
             if (prize.stock > 0) {
                 const stockRatio = prize.stock / prize.initialStock;
                 const stockInfluence = (1 - stockRatio) * settings.stockInfluenceFactor;
                 probability = probability * (1 - stockInfluence);
-            } else if (prize.stock === 0) {
-                // Si no hay stock, probabilidad mínima
-                probability = 0;
             }
             
             // Ajustar por ganador anterior (reducir probabilidad del último ganado)
@@ -151,10 +154,21 @@ class PrizeSystem {
             probabilities[key] = probability;
         }
         
-        // Normalizar probabilidades para que sumen 1
-        const total = Object.values(probabilities).reduce((a, b) => a + b, 0);
-        for (const key in probabilities) {
-            probabilities[key] = probabilities[key] / total;
+        // Normalizar probabilidades para que sumen 1 (SOLO entre premios con stock > 0)
+        const availableProbabilities = {};
+        for (const [key, prob] of Object.entries(probabilities)) {
+            if (prob > 0) {
+                availableProbabilities[key] = prob;
+            } else {
+                probabilities[key] = 0; // Mantener en 0 los sin stock
+            }
+        }
+        
+        const total = Object.values(availableProbabilities).reduce((a, b) => a + b, 0);
+        if (total > 0) {
+            for (const key in availableProbabilities) {
+                probabilities[key] = availableProbabilities[key] / total;
+            }
         }
         
         return probabilities;
@@ -240,7 +254,7 @@ class PrizeSystem {
         const sectors = [];
         
         for (const [key, prize] of Object.entries(this.inventory.prizes)) {
-            // Solo incluir premios con stock disponible o ilimitados
+            // Solo incluir premios con stock disponible (> 0) o ilimitados (-1)
             if (prize.stock !== 0) {
                 sectors.push({
                     id: key,
@@ -253,10 +267,21 @@ class PrizeSystem {
             }
         }
         
-        // Si no hay premios físicos disponibles, forzar "Sigue Participando"
-        if (sectors.length === 1 && sectors[0].id === 'sigue_participando') {
-            console.log('⚠️ Solo queda "Sigue Participando" disponible');
+        // Si no hay premios físicos disponibles, asegurar que al menos "Sigue Participando" esté disponible
+        if (sectors.length === 0) {
+            console.warn('⚠️ No hay premios disponibles, forzando "Sigue Participando"');
+            const sigueParticipando = this.inventory.prizes.sigue_participando;
+            sectors.push({
+                id: 'sigue_participando',
+                color: sigueParticipando.color,
+                label: sigueParticipando.name,
+                icon: sigueParticipando.icon,
+                value: sigueParticipando,
+                stockInfo: ''
+            });
         }
+        
+        console.log(`🎯 Sectores de rueda disponibles: ${sectors.map(s => s.label).join(', ')}`);
         
         return sectors;
     }

@@ -160,12 +160,10 @@ function handlePrizeWon(event) {
     console.log('📊====== LOG DE ADMINISTRACIÓN ======📊');
     console.log(`🎁 Premio otorgado: ${prize.name} ${prize.icon}`);
     console.log(`🔢 Giros totales realizados: ${totalSpins}`);
-    if (isPhysicalPrize) {
+    if (isPhysicalPrize && stockRemaining > 0) {
         console.log(`📦 Stock restante de ${prize.name}: ${stockRemaining}`);
-        if (stockRemaining === 0) {
-            console.log(`🚨 ¡ALERTA CRÍTICA! ${prize.name} se ha AGOTADO completamente`);
-        } else if (stockRemaining <= 2) {
-            console.log(`⚠️ ADVERTENCIA: Quedan muy pocos ${prize.name} (solo ${stockRemaining})`);
+        if (stockRemaining <= 2) {
+            console.log(`⚠️ ADVERTENCIA: Quedan pocos ${prize.name} (solo ${stockRemaining})`);
         }
     }
     console.log('📊===================================📊');
@@ -317,22 +315,15 @@ function checkInventoryAlerts() {
     if (!window.prizeSystem || !window.prizeSystem.inventory) return;
     
     const lowStockItems = [];
-    const outOfStockItems = [];
     
     for (const [key, prize] of Object.entries(window.prizeSystem.inventory.prizes)) {
-        if (prize.stock === 0 && prize.initialStock > 0) {
-            outOfStockItems.push(prize.name);
-        } else if (prize.stock > 0 && prize.stock <= 2) {
+        // Solo alertar por stock bajo (no por stock agotado)
+        if (prize.stock > 0 && prize.stock <= 2 && prize.initialStock > 0) {
             lowStockItems.push(`${prize.name} (${prize.stock})`);
         }
     }
     
-    // Mostrar alertas si es necesario
-    if (outOfStockItems.length > 0) {
-        console.warn('🚨 PREMIOS AGOTADOS:', outOfStockItems.join(', '));
-        showAlert(`¡ATENCIÓN! Premios agotados: ${outOfStockItems.join(', ')}`, 'error');
-    }
-    
+    // Solo mostrar alertas de stock bajo
     if (lowStockItems.length > 0) {
         console.warn('⚠️ STOCK BAJO:', lowStockItems.join(', '));
         showAlert(`Stock bajo: ${lowStockItems.join(', ')}`, 'warning');
