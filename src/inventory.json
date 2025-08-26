@@ -4,7 +4,7 @@
       "name": "Vaso",
       "stock": 20,
       "initialStock": 20,
-      "baseProbability": 0.50,
+      "baseProbability": 0.60,
       "color": "#3498db",
       "icon": "🥤",
       "description": "Vasos térmicos"
@@ -13,7 +13,7 @@
       "name": "Sigue Participando",
       "stock": -1,
       "initialStock": -1,
-      "baseProbability": 0.50,
+      "baseProbability": 0.40,
       "color": "#e74c3c",
       "icon": "🔄",
       "description": "¡Inténtalo de nuevo!"

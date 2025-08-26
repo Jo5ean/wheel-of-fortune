@@ -83,14 +83,15 @@ function updateWheelSectors() {
 }
 
 function calculateTargetAngle(targetSectorIndex) {
-    // SOLUCIÓN CORRECTA para 5 sectores: Encontrar un ángulo que haga getIndex() = targetSectorIndex
-    // Cada sector ocupa 360°/5 = 72° del círculo
+    // CONFIGURACIÓN PARA 6 SECTORES (Virasoro): 3 vasos + 3 sigue participando
+    // Cada sector ocupa 360°/6 = 60° del círculo
     const validRangesForGetIndex = {
-        0: { min: 289, max: 360 },  // Lápices: ~289°-360° (+ 0°)
-        1: { min: 217, max: 288 },  // Vasos: ~217°-288°
-        2: { min: 145, max: 216 },  // Calcomanías: ~145°-216°  
-        3: { min: 73, max: 144 },   // Llaveros: ~73°-144°
-        4: { min: 1, max: 72 }      // Sigue Participando: ~1°-72°
+        0: { min: 301, max: 360 },  // Sector 0: ~301°-360° (+ 0°)
+        1: { min: 241, max: 300 },  // Sector 1: ~241°-300°
+        2: { min: 181, max: 240 },  // Sector 2: ~181°-240°  
+        3: { min: 121, max: 180 },  // Sector 3: ~121°-180°
+        4: { min: 61, max: 120 },   // Sector 4: ~61°-120°
+        5: { min: 1, max: 60 }      // Sector 5: ~1°-60°
     };
     
     const range = validRangesForGetIndex[targetSectorIndex];
@@ -102,7 +103,7 @@ function calculateTargetAngle(targetSectorIndex) {
     // Elegir ángulo aleatorio en el rango válido para getIndex()
     let chosenAngle;
     if (targetSectorIndex === 0) {
-        // Lápices: elegir entre 0° o 289°-360°
+        // Sector 0: elegir entre 0° o 301°-360°
         chosenAngle = Math.random() > 0.5 ? 0 : rand(range.min, range.max);
     } else {
         chosenAngle = rand(range.min, range.max);
@@ -116,7 +117,7 @@ function calculateTargetAngle(targetSectorIndex) {
     // VERIFICACIÓN: comprobar que getIndex() devuelva lo esperado
     const finalAngle = targetAngleRad + extraRotations;
     const finalAngleNormalized = finalAngle % TAU;
-    const expectedIndex = Math.floor(5 - (finalAngleNormalized / TAU) * 5) % 5;
+    const expectedIndex = Math.floor(6 - (finalAngleNormalized / TAU) * 6) % 6;
     
     console.log(`🎯 Sector objetivo: ${targetSectorIndex}`);
     console.log(`📐 Ángulo elegido: ${chosenAngle.toFixed(1)}°`);

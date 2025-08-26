@@ -17,12 +17,12 @@ class PrizeSystem {
             if (savedData) {
                 const savedInventory = JSON.parse(savedData);
                 
-                // Verificar si el inventario tiene la estructura nueva (5 premios)
-                const expectedPrizes = ['lapices', 'vasos', 'calcomanias', 'llaveros', 'sigue_participando'];
+                // Verificar si el inventario tiene la estructura correcta (2 premios para Virasoro)
+                const expectedPrizes = ['vasos', 'sigue_participando'];
                 const currentPrizes = Object.keys(savedInventory.prizes || {});
-                const hasNewStructure = expectedPrizes.every(prize => currentPrizes.includes(prize));
+                const hasCorrectStructure = expectedPrizes.every(prize => currentPrizes.includes(prize));
                 
-                if (hasNewStructure && currentPrizes.length === 5) {
+                if (hasCorrectStructure && currentPrizes.length === 2) {
                     this.inventory = savedInventory;
                     console.log('📦 Inventario cargado desde localStorage (estructura actualizada)');
                 } else {
@@ -59,11 +59,11 @@ class PrizeSystem {
             prizes: {
                 vasos: {
                     name: "Vasos", stock: 20, initialStock: 20,
-                    baseProbability: 0.50, color: "#3498db", icon: "🥤"
+                    baseProbability: 0.60, color: "#3498db", icon: "🥤"
                 },
                 sigue_participando: {
                     name: "Sigue Participando", stock: -1, initialStock: -1,
-                    baseProbability: 0.50, color: "#e74c3c", icon: "🔄"
+                    baseProbability: 0.40, color: "#e74c3c", icon: "🔄"
                 }
             },
             settings: {
@@ -293,7 +293,7 @@ class PrizeSystem {
         
         this.inventory.statistics.totalSpins = 0;
         this.inventory.statistics.prizesWon = {
-            lapices: 0, vasos: 0, calcomanias: 0, llaveros: 0, sigue_participando: 0
+            vasos: 0, sigue_participando: 0
         };
         
         this.lastWinner = null;
