@@ -83,15 +83,14 @@ function updateWheelSectors() {
 }
 
 function calculateTargetAngle(targetSectorIndex) {
-    // CONFIGURACIÓN PARA 6 SECTORES (Virasoro): 3 vasos + 3 sigue participando
-    // Cada sector ocupa 360°/6 = 60° del círculo
+    // SOLUCIÓN CORRECTA para 5 sectores: Encontrar un ángulo que haga getIndex() = targetSectorIndex
+    // Cada sector ocupa 360°/5 = 72° del círculo
     const validRangesForGetIndex = {
-        0: { min: 301, max: 360 },  // Sector 0: ~301°-360° (+ 0°)
-        1: { min: 241, max: 300 },  // Sector 1: ~241°-300°
-        2: { min: 181, max: 240 },  // Sector 2: ~181°-240°  
-        3: { min: 121, max: 180 },  // Sector 3: ~121°-180°
-        4: { min: 61, max: 120 },   // Sector 4: ~61°-120°
-        5: { min: 1, max: 60 }      // Sector 5: ~1°-60°
+        0: { min: 289, max: 360 },  // Lápices: ~289°-360° (+ 0°)
+        1: { min: 217, max: 288 },  // Vasos: ~217°-288°
+        2: { min: 145, max: 216 },  // Calcomanías: ~145°-216°  
+        3: { min: 73, max: 144 },   // Llaveros: ~73°-144°
+        4: { min: 1, max: 72 }      // Sigue Participando: ~1°-72°
     };
     
     const range = validRangesForGetIndex[targetSectorIndex];
@@ -103,7 +102,7 @@ function calculateTargetAngle(targetSectorIndex) {
     // Elegir ángulo aleatorio en el rango válido para getIndex()
     let chosenAngle;
     if (targetSectorIndex === 0) {
-        // Sector 0: elegir entre 0° o 301°-360°
+        // Lápices: elegir entre 0° o 289°-360°
         chosenAngle = Math.random() > 0.5 ? 0 : rand(range.min, range.max);
     } else {
         chosenAngle = rand(range.min, range.max);
@@ -117,7 +116,7 @@ function calculateTargetAngle(targetSectorIndex) {
     // VERIFICACIÓN: comprobar que getIndex() devuelva lo esperado
     const finalAngle = targetAngleRad + extraRotations;
     const finalAngleNormalized = finalAngle % TAU;
-    const expectedIndex = Math.floor(6 - (finalAngleNormalized / TAU) * 6) % 6;
+    const expectedIndex = Math.floor(5 - (finalAngleNormalized / TAU) * 5) % 5;
     
     console.log(`🎯 Sector objetivo: ${targetSectorIndex}`);
     console.log(`📐 Ángulo elegido: ${chosenAngle.toFixed(1)}°`);
@@ -275,7 +274,7 @@ function rotate() {
         spinEl.style.background = sector.color;
     } else {
         spinEl.textContent = 'GIRAR';
-        spinEl.style.background = '#3498db';
+        spinEl.style.background = sector.color;
         spinEl.style.pointerEvents = 'auto';
     }
 }
@@ -285,10 +284,8 @@ function showPrizeResult(result) {
     
     if (resultEl) {
         let stockText = '';
-        if (isPhysicalPrize && stockRemaining !== -1) {
-            stockText = stockRemaining > 0 ? 
-                `<p style="font-size: 0.9em; opacity: 0.9;">Quedan ${stockRemaining} disponibles</p>` :
-                `<p style="font-size: 0.9em; color: #ff6b6b;"><strong>¡ÚLTIMO DISPONIBLE!</strong></p>`;
+        if (isPhysicalPrize && stockRemaining !== -1 && stockRemaining > 0) {
+            stockText = `<p style="font-size: 0.9em; opacity: 0.9;">Quedan ${stockRemaining} disponibles</p>`;
         }
         
         const isWin = prize.name !== 'Sigue Participando';
@@ -324,11 +321,9 @@ function showPrizeResult(result) {
     console.log('');
     console.log('🎯====== RESULTADO DEL GIRO ======🎯');
     console.log(`🎁 PREMIO: ${prize.name} ${prize.icon}`);
-    if (isPhysicalPrize) {
+    if (isPhysicalPrize && stockRemaining > 0) {
         console.log(`📦 STOCK RESTANTE: ${stockRemaining}`);
-        if (stockRemaining === 0) {
-            console.log('🚨 ¡ESTE PREMIO SE HA AGOTADO!');
-        } else if (stockRemaining <= 2) {
+        if (stockRemaining <= 2) {
             console.log('⚠️ ¡QUEDAN POCOS!');
         }
     }
@@ -386,7 +381,7 @@ document.addEventListener('prizeWon', (event) => {
     const { prize, isPhysicalPrize, stockRemaining } = event.detail;
     
     if (isPhysicalPrize && stockRemaining === 0) {
-        console.log(`⚠️ ¡${prize.name} agotado! Actualizando rueda...`);
+        console.log(`📦 ${prize.name} agotado - Actualizando sectores de la rueda...`);
         setTimeout(updateWheelSectors, 2000);
     }
 });

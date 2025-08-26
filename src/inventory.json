@@ -1,37 +1,67 @@
 {
   "prizes": {
+    "lapices": {
+      "name": "Lápices",
+      "stock": 50,
+      "initialStock": 50,
+      "baseProbability": 0.15,
+      "color": "#e74c3c",
+      "icon": "✏️",
+      "description": "Lápices de calidad premium"
+    },
     "vasos": {
-      "name": "Vaso",
-      "stock": 20,
-      "initialStock": 20,
-      "baseProbability": 0.60,
+      "name": "Vasos",
+      "stock": 70,
+      "initialStock": 70,
+      "baseProbability": 0.20,
       "color": "#3498db",
       "icon": "🥤",
-      "description": "Vasos térmicos"
+      "description": "Vasos térmicos personalizados"
+    },
+    "calcomanias": {
+      "name": "Calcomanías",
+      "stock": 300,
+      "initialStock": 300,
+      "baseProbability": 0.45,
+      "color": "#f39c12",
+      "icon": "🌟",
+      "description": "Calcomanías exclusivas"
+    },
+    "llaveros": {
+      "name": "Llaveros",
+      "stock": 110,
+      "initialStock": 110,
+      "baseProbability": 0.25,
+      "color": "#9b59b6",
+      "icon": "🔑",
+      "description": "Llaveros personalizados"
     },
     "sigue_participando": {
       "name": "Sigue Participando",
       "stock": -1,
       "initialStock": -1,
-      "baseProbability": 0.40,
-      "color": "#e74c3c",
+      "baseProbability": 0.05,
+      "color": "#95a5a6",
       "icon": "🔄",
       "description": "¡Inténtalo de nuevo!"
     }
   },
   "settings": {
-    "stockInfluenceFactor": 0.6,
-    "minProbability": 0.05,
-    "maxProbability": 0.95,
-    "lastWinInfluence": 0.35,
+    "stockInfluenceFactor": 0.3,
+    "minProbability": 0.02,
+    "maxProbability": 0.60,
+    "lastWinInfluence": 0.15,
     "saveToLocalStorage": true
   },
   "statistics": {
     "totalSpins": 0,
     "prizesWon": {
+      "lapices": 0,
       "vasos": 0,
+      "calcomanias": 0,
+      "llaveros": 0,
       "sigue_participando": 0
     },
     "lastUpdate": null
   }
-}
+} 

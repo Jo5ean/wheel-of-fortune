@@ -17,12 +17,12 @@ class PrizeSystem {
             if (savedData) {
                 const savedInventory = JSON.parse(savedData);
                 
-                // Verificar si el inventario tiene la estructura correcta (2 premios para Virasoro)
-                const expectedPrizes = ['vasos', 'sigue_participando'];
+                // Verificar si el inventario tiene la estructura nueva (5 premios)
+                const expectedPrizes = ['lapices', 'vasos', 'calcomanias', 'llaveros', 'sigue_participando'];
                 const currentPrizes = Object.keys(savedInventory.prizes || {});
-                const hasCorrectStructure = expectedPrizes.every(prize => currentPrizes.includes(prize));
+                const hasNewStructure = expectedPrizes.every(prize => currentPrizes.includes(prize));
                 
-                if (hasCorrectStructure && currentPrizes.length === 2) {
+                if (hasNewStructure && currentPrizes.length === 5) {
                     this.inventory = savedInventory;
                     console.log('📦 Inventario cargado desde localStorage (estructura actualizada)');
                 } else {
@@ -57,25 +57,37 @@ class PrizeSystem {
     createDefaultInventory() {
         this.inventory = {
             prizes: {
+                lapices: {
+                    name: "Lápices", stock: 50, initialStock: 50,
+                    baseProbability: 0.15, color: "#e74c3c", icon: "✏️"
+                },
                 vasos: {
-                    name: "Vasos", stock: 20, initialStock: 20,
-                    baseProbability: 0.60, color: "#3498db", icon: "🥤"
+                    name: "Vasos", stock: 70, initialStock: 70,
+                    baseProbability: 0.20, color: "#3498db", icon: "🥤"
+                },
+                calcomanias: {
+                    name: "Calcomanías", stock: 300, initialStock: 300,
+                    baseProbability: 0.45, color: "#f39c12", icon: "🌟"
+                },
+                llaveros: {
+                    name: "Llaveros", stock: 110, initialStock: 110,
+                    baseProbability: 0.25, color: "#9b59b6", icon: "🔑"
                 },
                 sigue_participando: {
                     name: "Sigue Participando", stock: -1, initialStock: -1,
-                    baseProbability: 0.40, color: "#e74c3c", icon: "🔄"
+                    baseProbability: 0.05, color: "#95a5a6", icon: "🔄"
                 }
             },
             settings: {
-                stockInfluenceFactor: 0.6,
-                minProbability: 0.05,
-                maxProbability: 0.95,
-                lastWinInfluence: 0.35
+                stockInfluenceFactor: 0.3,
+                minProbability: 0.02,
+                maxProbability: 0.60,
+                lastWinInfluence: 0.15
             },
             statistics: {
                 totalSpins: 0,
                 prizesWon: {
-                    vasos: 0, sigue_participando: 0
+                    lapices: 0, vasos: 0, calcomanias: 0, llaveros: 0, sigue_participando: 0
                 }
             }
         };
@@ -117,14 +129,17 @@ class PrizeSystem {
         for (const [key, prize] of Object.entries(prizes)) {
             let probability = prize.baseProbability;
             
+            // Si no hay stock, probabilidad es CERO absoluto
+            if (prize.stock === 0) {
+                probabilities[key] = 0;
+                continue;
+            }
+            
             // Ajustar por stock disponible (menos stock = menor probabilidad)
             if (prize.stock > 0) {
                 const stockRatio = prize.stock / prize.initialStock;
                 const stockInfluence = (1 - stockRatio) * settings.stockInfluenceFactor;
                 probability = probability * (1 - stockInfluence);
-            } else if (prize.stock === 0) {
-                // Si no hay stock, probabilidad mínima
-                probability = 0;
             }
             
             // Ajustar por ganador anterior (reducir probabilidad del último ganado)
@@ -139,10 +154,21 @@ class PrizeSystem {
             probabilities[key] = probability;
         }
         
-        // Normalizar probabilidades para que sumen 1
-        const total = Object.values(probabilities).reduce((a, b) => a + b, 0);
-        for (const key in probabilities) {
-            probabilities[key] = probabilities[key] / total;
+        // Normalizar probabilidades para que sumen 1 (SOLO entre premios con stock > 0)
+        const availableProbabilities = {};
+        for (const [key, prob] of Object.entries(probabilities)) {
+            if (prob > 0) {
+                availableProbabilities[key] = prob;
+            } else {
+                probabilities[key] = 0; // Mantener en 0 los sin stock
+            }
+        }
+        
+        const total = Object.values(availableProbabilities).reduce((a, b) => a + b, 0);
+        if (total > 0) {
+            for (const key in availableProbabilities) {
+                probabilities[key] = availableProbabilities[key] / total;
+            }
         }
         
         return probabilities;
@@ -223,34 +249,39 @@ class PrizeSystem {
         console.log('✅ Premio aplicado al sistema:', selectedPrize);
     }
 
-    // Obtener sectores para la rueda (6 sectores alternando: vaso | sigue | vaso | sigue | vaso | sigue)
+    // Obtener sectores para la rueda
     getWheelSectors() {
-        const prizes = this.inventory.prizes;
-        // Alternancia fija: 3 vasos y 3 sigue participando
-        const sectorOrder = ['vasos', 'sigue_participando', 'vasos', 'sigue_participando', 'vasos', 'sigue_participando'];
+        const sectors = [];
         
-        const sectors = sectorOrder.map(key => {
-            const prize = prizes[key];
-            // Si el stock de vasos es 0, mostrar solo sigue_participando
-            if (key === 'vasos' && prize.stock === 0) {
-                return {
-                    id: 'sigue_participando',
-                    color: prizes['sigue_participando'].color,
-                    label: prizes['sigue_participando'].name,
-                    icon: prizes['sigue_participando'].icon,
-                    value: prizes['sigue_participando'],
-                    stockInfo: ''
-                };
+        for (const [key, prize] of Object.entries(this.inventory.prizes)) {
+            // Solo incluir premios con stock disponible (> 0) o ilimitados (-1)
+            if (prize.stock !== 0) {
+                sectors.push({
+                    id: key,
+                    color: prize.color,
+                    label: prize.name,
+                    icon: prize.icon,
+                    value: prize,
+                    stockInfo: prize.stock > 0 ? `(${prize.stock})` : ''
+                });
             }
-            return {
-                id: key,
-                color: prize.color,
-                label: prize.name,
-                icon: prize.icon,
-                value: prize,
-                stockInfo: key === 'vasos' && prize.stock > 0 ? `(${prize.stock})` : ''
-            };
-        });
+        }
+        
+        // Si no hay premios físicos disponibles, asegurar que al menos "Sigue Participando" esté disponible
+        if (sectors.length === 0) {
+            console.warn('⚠️ No hay premios disponibles, forzando "Sigue Participando"');
+            const sigueParticipando = this.inventory.prizes.sigue_participando;
+            sectors.push({
+                id: 'sigue_participando',
+                color: sigueParticipando.color,
+                label: sigueParticipando.name,
+                icon: sigueParticipando.icon,
+                value: sigueParticipando,
+                stockInfo: ''
+            });
+        }
+        
+        console.log(`🎯 Sectores de rueda disponibles: ${sectors.map(s => s.label).join(', ')}`);
         
         return sectors;
     }
@@ -293,7 +324,7 @@ class PrizeSystem {
         
         this.inventory.statistics.totalSpins = 0;
         this.inventory.statistics.prizesWon = {
-            vasos: 0, sigue_participando: 0
+            lapices: 0, vasos: 0, calcomanias: 0, llaveros: 0, sigue_participando: 0
         };
         
         this.lastWinner = null;
