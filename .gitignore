@@ -23,6 +23,10 @@ release/
 *.rpm
 *.snap
 
+# ⚠️ CARPETAS DE BUILDS POR RAMA (EVITAR CONFLICTOS)
+ruleta-*/
+dist-*/
+
 # Variables de entorno
 .env
 .env.local
