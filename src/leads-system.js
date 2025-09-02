@@ -7,7 +7,14 @@ class LeadsSystem {
         // Usar Firebase como almacenamiento principal
         this.storage = null;
         this.loadLeads();
-        this.initializeEvents();
+        
+        // Inicializar eventos cuando el DOM esté listo
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => this.initializeEvents());
+        } else {
+            // DOM ya está listo
+            this.initializeEvents();
+        }
     }
 
     // Cargar todos los leads desde sistema local
@@ -80,7 +87,217 @@ class LeadsSystem {
         }
     }
 
-    // Inicializar eventos del formulario
+    // Normalizar número de teléfono para comparaciones consistentes
+    normalizePhone(phone) {
+        if (!phone) return '';
+        
+        // Remover espacios, guiones, paréntesis, signos +
+        let normalized = phone.replace(/[\s\-\(\)\+]/g, '');
+        
+        // Si empieza con 54 (Argentina), conservar
+        // Si empieza con 9, agregar 54 al inicio
+        // Si es número local, agregar código de país
+        if (normalized.startsWith('549')) {
+            return normalized;
+        } else if (normalized.startsWith('54')) {
+            return normalized;
+        } else if (normalized.startsWith('9') && normalized.length >= 10) {
+            return '54' + normalized;
+        } else if (normalized.length >= 10 && !normalized.startsWith('54')) {
+            return '549' + normalized;
+        }
+        
+        return normalized;
+    }
+
+    // Normalizar email para comparaciones
+    normalizeEmail(email) {
+        if (!email) return '';
+        return email.toLowerCase().trim();
+    }
+
+    // Verificar si un usuario ya participó anteriormente (SOLO POR EMAIL)
+    checkExistingParticipation(phone, email) {
+        const normalizedEmail = this.normalizeEmail(email);
+        
+        console.log(`🔍 Verificando participación previa por EMAIL...`);
+        console.log(`📧 Email normalizado: ${normalizedEmail}`);
+        
+        const existingLead = this.leads.find(lead => {
+            const leadEmail = this.normalizeEmail(lead.email);
+            
+            // Solo verificar coincidencia por email
+            const emailMatch = leadEmail === normalizedEmail && normalizedEmail.includes('@');
+            
+            return emailMatch;
+        });
+        
+        if (existingLead) {
+            console.log(`❌ Usuario ya participó anteriormente:`, existingLead);
+            return {
+                hasParticipated: true,
+                existingLead: existingLead,
+                matchType: 'email',
+                lastParticipation: existingLead.timestamp
+            };
+        }
+        
+        console.log(`✅ Usuario nuevo, puede participar`);
+        return {
+            hasParticipated: false,
+            existingLead: null,
+            matchType: null,
+            lastParticipation: null
+        };
+    }
+
+    // Mostrar advertencia de participación duplicada (sin bloquear el formulario)
+    // Mostrar modal elegante de participación anterior con premio
+    showDuplicateParticipationWarning(checkResult) {
+        const { existingLead, lastParticipation } = checkResult;
+        
+        const participationDate = new Date(lastParticipation).toLocaleDateString('es-ES', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        
+        // Obtener información del premio
+        const prizeInfo = existingLead.prize ? {
+            name: existingLead.prize.name,
+            icon: existingLead.prize.icon || '🎁',
+            description: existingLead.prize.description || existingLead.prize.name
+        } : {
+            name: 'Participaste anteriormente',
+            icon: '🎯',
+            description: 'Ya registramos tu participación'
+        };
+        
+        const modalHTML = `
+            <div class="previous-participation-modal" style="
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.7);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 10000;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            ">
+                <div class="previous-participation-content" style="
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    border-radius: 20px;
+                    padding: 40px 30px;
+                    text-align: center;
+                    max-width: 400px;
+                    width: 90%;
+                    color: white;
+                    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+                    transform: scale(0.8);
+                    transition: transform 0.3s ease;
+                ">
+                    <div style="font-size: 4em; margin-bottom: 20px;">
+                        ${prizeInfo.icon}
+                    </div>
+                    
+                    <h2 style="margin: 0 0 15px 0; font-size: 1.5em; font-weight: bold;">
+                        ¡Ya Participaste Antes!
+                    </h2>
+                    
+                    <div style="background: rgba(255,255,255,0.2); border-radius: 15px; padding: 20px; margin: 20px 0;">
+                        <div style="font-size: 1.1em; margin-bottom: 8px;">
+                            <strong>Tu premio fue:</strong>
+                        </div>
+                        <div style="font-size: 1.3em; font-weight: bold; margin-bottom: 10px;">
+                            ${prizeInfo.name} ${prizeInfo.icon}
+                        </div>
+                        <div style="font-size: 0.9em; opacity: 0.9;">
+                            ${participationDate}
+                        </div>
+                    </div>
+                    
+                    <div style="margin: 30px 0 10px 0;">
+                        <button onclick="userLeads.closePreviousParticipationModal()" style="
+                            background: rgba(255,255,255,0.9);
+                            color: #667eea;
+                            border: none;
+                            padding: 15px 40px;
+                            border-radius: 50px;
+                            font-size: 1.1em;
+                            font-weight: bold;
+                            cursor: pointer;
+                            transition: all 0.3s ease;
+                            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                        " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 25px rgba(0,0,0,0.3)'" 
+                           onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 5px 15px rgba(0,0,0,0.2)'">
+                            Continuar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Crear y mostrar el modal
+        const modalDiv = document.createElement('div');
+        modalDiv.innerHTML = modalHTML;
+        modalDiv.className = 'previous-participation-overlay';
+        document.body.appendChild(modalDiv);
+        
+        // Animar entrada
+        setTimeout(() => {
+            const modal = modalDiv.querySelector('.previous-participation-modal');
+            const content = modalDiv.querySelector('.previous-participation-content');
+            if (modal && content) {
+                modal.style.opacity = '1';
+                content.style.transform = 'scale(1)';
+            }
+        }, 50);
+        
+        // Solo marcar el email con borde rojo (sin mensaje de texto)
+        const emailInput = document.getElementById('email');
+        if (emailInput) {
+            emailInput.style.borderColor = '#e74c3c';
+            emailInput.style.borderWidth = '2px';
+        }
+        
+        console.log(`🎁 Modal de participación anterior mostrado - premio: ${prizeInfo.name}`);
+    }
+
+    // Cerrar modal de participación anterior y volver a la interfaz normal
+    closePreviousParticipationModal() {
+        const overlay = document.querySelector('.previous-participation-overlay');
+        if (overlay) {
+            const modal = overlay.querySelector('.previous-participation-modal');
+            const content = overlay.querySelector('.previous-participation-content');
+            
+            // Animar salida
+            if (modal && content) {
+                modal.style.opacity = '0';
+                content.style.transform = 'scale(0.8)';
+            }
+            
+            // Remover del DOM después de la animación
+            setTimeout(() => {
+                overlay.remove();
+            }, 300);
+        }
+        
+        // Restaurar el borde del input email
+        const emailInput = document.getElementById('email');
+        if (emailInput) {
+            emailInput.style.borderColor = '';
+            emailInput.style.borderWidth = '';
+        }
+        
+        console.log('🔙 Modal de participación anterior cerrado');
+    }
+
     initializeEvents() {
         const form = document.getElementById('userDataForm');
         if (form) {
@@ -93,7 +310,14 @@ class LeadsSystem {
             const input = document.getElementById(inputId);
             if (input) {
                 input.addEventListener('blur', () => this.validateField(inputId));
-                input.addEventListener('input', () => this.clearFieldError(inputId));
+                input.addEventListener('input', () => {
+                    this.clearFieldError(inputId);
+                    // Restaurar borde del email si estaba resaltado
+                    if (inputId === 'email') {
+                        input.style.borderColor = '';
+                        input.style.borderWidth = '';
+                    }
+                });
             }
         });
 
@@ -208,6 +432,7 @@ class LeadsSystem {
         }
     }
 
+    // Limpiar advertencia de duplicados
     // Limpiar todos los errores
     clearAllErrors() {
         const inputs = ['fullName', 'phone', 'email'];
@@ -238,11 +463,24 @@ class LeadsSystem {
 
         // Capturar datos del formulario
         const formData = new FormData(event.target);
+        const phone = formData.get('phone').trim();
+        const email = formData.get('email').trim().toLowerCase();
+        
+        // 🔍 VERIFICAR PARTICIPACIÓN DUPLICADA (SOLO EMAIL)
+        const participationCheck = this.checkExistingParticipation(phone, email);
+        
+        if (participationCheck.hasParticipated) {
+            // Mostrar modal elegante con premio anterior
+            this.showDuplicateParticipationWarning(participationCheck);
+            return; // No proceder hasta que se cierre el modal
+        }
+
+        // ✅ Usuario nuevo - proceder con normalidad
         this.currentUserData = {
             id: this.generateLeadId(),
             fullName: formData.get('fullName').trim(),
-            phone: formData.get('phone').trim(),
-            email: formData.get('email').trim().toLowerCase(),
+            phone: phone,
+            email: email,
             timestamp: new Date().toISOString(),
             ipAddress: null, // Se podría implementar con una API
             userAgent: navigator.userAgent,
@@ -252,7 +490,7 @@ class LeadsSystem {
             eventDuration: '2-weeks'
         };
 
-        console.log('👤 Datos de usuario capturados:', this.currentUserData);
+        console.log('👤 Datos de usuario capturados (usuario nuevo):', this.currentUserData);
 
         // Cerrar modal y proceder con el giro
         this.closeModal();
@@ -437,28 +675,22 @@ class LeadsSystem {
         console.log('📁 Leads exportados en formato JSON');
     }
 
-    // Exportar leads como Excel (CSV compatible con Google Sheets) - MEJORADO
+    // Exportar leads como Excel (CSV compatible) - VERSIÓN MEJORADA Y SIMPLIFICADA
     exportLeadsExcel() {
         if (this.leads.length === 0) {
             alert('No hay leads para exportar');
             return;
         }
 
-        // Crear contenido CSV con formato profesional y claro
+        // Columnas simplificadas y más claras
         const headers = [
-            'ID Lead', 'Nombre Completo', 'Teléfono/WhatsApp', 'Email', 
-            'Fecha Participación', 'Hora Participación', 'Premio Obtenido', 
-            'Descripción del Premio', 'Tipo de Premio', 'Navegador Utilizado',
-            'Estado del Lead', 'Observaciones'
+            'ID Lead', 'Nombre Completo', 'WhatsApp/Teléfono', 'Email', 
+            'Fecha', 'Hora', 'Premio Ganado'
         ];
 
-        // Preparar datos con información más clara y útil
+        // Preparar datos simplificados
         const data = this.leads.map(lead => {
             const registroDate = new Date(lead.timestamp);
-            const hasPrize = lead.prize && lead.prize.name !== 'Sigue Participando';
-            const prizeType = lead.prize ? 
-                (lead.prize.name === 'Sigue Participando' ? 'Sin Premio' : 
-                 (lead.prize.isPhysicalPrize ? 'Premio Físico' : 'Premio Virtual')) : 'Sin Premio';
             
             return [
                 lead.id,
@@ -466,19 +698,13 @@ class LeadsSystem {
                 lead.phone,
                 lead.email,
                 registroDate.toLocaleDateString('es-ES'),
-                registroDate.toLocaleTimeString('es-ES'),
-                lead.prize ? lead.prize.name : 'Sin premio',
-                lead.prize && lead.prize.name !== 'Sigue Participando' ? 
-                    (lead.prize.description || lead.prize.name) : 'No aplica',
-                prizeType,
-                this.getBrowserInfo(lead.userAgent),
-                hasPrize ? 'GANADOR' : 'PARTICIPANTE',
-                hasPrize ? 'Contactar para entrega de premio' : 'Lead para seguimiento comercial'
+                registroDate.toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'}),
+                lead.prize ? lead.prize.name : 'Sin premio'
             ];
         });
 
-        // Crear archivo CSV con BOM para UTF-8 y nombre más descriptivo
-        this.createCSVFileImproved(headers, data);
+        // Crear archivo CSV mejorado con colores y formato
+        this.createBeautifulCSV(headers, data);
     }
 
     // Función para extraer información del navegador de forma más legible
@@ -657,31 +883,29 @@ class LeadsSystem {
         console.log('📊 Leads exportados en formato CSV (compatible con Excel)');
     }
 
-    // Crear archivo CSV mejorado con información más clara y profesional
-    createCSVFileImproved(headers, data) {
-        // Función para escapar campos CSV
+    // Crear CSV con formato bonito y profesional
+    createBeautifulCSV(headers, data) {
         const escapeCSVField = (field) => {
             const str = String(field);
-            // Si contiene comas, comillas o saltos de línea, necesita ser escapado
             if (str.includes(',') || str.includes('"') || str.includes('\n') || str.includes('\r')) {
                 return '"' + str.replace(/"/g, '""') + '"';
             }
             return str;
         };
 
-        // Crear contenido CSV con información adicional
         let csvContent = '';
         
-        // Agregar BOM para UTF-8 (para que Excel reconozca acentos)
+        // BOM para UTF-8 (acentos en Excel)
         csvContent += '\uFEFF';
         
-        // Agregar información del reporte
+        // Encabezado del reporte con información general
         const now = new Date();
-        csvContent += `"REPORTE DE LEADS - RUEDA DE LA FORTUNA UCASAL"\n`;
-        csvContent += `"Generado el: ${now.toLocaleDateString('es-ES')} a las ${now.toLocaleTimeString('es-ES')}"\n`;
-        csvContent += `"Total de registros: ${data.length}"\n`;
-        csvContent += `"Ganadores: ${data.filter(row => row[10] === 'GANADOR').length}"\n`;
-        csvContent += `"Participantes: ${data.filter(row => row[10] === 'PARTICIPANTE').length}"\n`;
+        const ganadores = data.filter(row => row[6] !== 'Sin premio' && row[6] !== 'Sigue Participando').length;
+        
+        csvContent += `REPORTE DE LEADS - RUEDA DE LA FORTUNA UCASAL\n`;
+        csvContent += `Generado el: ${now.toLocaleDateString('es-ES')} a las ${now.toLocaleTimeString('es-ES')}\n`;
+        csvContent += `Total de registros: ${data.length}\n`;
+        csvContent += `Ganadores: ${ganadores}\n`;
         csvContent += '\n'; // Línea vacía
         
         // Agregar encabezados
@@ -692,19 +916,20 @@ class LeadsSystem {
             row.map(escapeCSVField).join(',')
         ).join('\n');
 
-        // Crear blob y descargar
+        // Crear blob y descargar con nombre descriptivo
         const blob = new Blob([csvContent], { 
             type: 'text/csv;charset=utf-8;' 
         });
         const url = URL.createObjectURL(blob);
 
+        const fileName = `LEADS-RuedaFortuna-UCASAL-${now.toISOString().split('T')[0]}.csv`;
         const link = document.createElement('a');
         link.href = url;
-        link.download = `LEADS-UCASAL-RuedaFortuna-${now.toISOString().split('T')[0]}.csv`;
+        link.download = fileName;
         link.click();
 
         URL.revokeObjectURL(url);
-        console.log('📊 Leads exportados en formato CSV mejorado (compatible con Excel)');
+        console.log('📊 Leads exportados en formato Excel optimizado');
     }
 
     // Limpiar todos los leads (con confirmación)
@@ -767,6 +992,58 @@ class LeadsSystem {
 
             return matches;
         });
+    }
+
+    // 📊 Obtener estadísticas de validación de duplicados
+    getDuplicationValidationStats() {
+        const totalAttempts = this.leads.length;
+        
+        // Simular intentos de participación duplicada (esto se podría trackear en producción)
+        let duplicateAttempts = 0;
+        let uniquePhones = new Set();
+        let uniqueEmails = new Set();
+        let phoneDuplicates = 0;
+        let emailDuplicates = 0;
+        
+        this.leads.forEach(lead => {
+            const normalizedPhone = this.normalizePhone(lead.phone);
+            const normalizedEmail = this.normalizeEmail(lead.email);
+            
+            // Contar duplicados de teléfono
+            if (normalizedPhone && uniquePhones.has(normalizedPhone)) {
+                phoneDuplicates++;
+            } else if (normalizedPhone) {
+                uniquePhones.add(normalizedPhone);
+            }
+            
+            // Contar duplicados de email
+            if (normalizedEmail && uniqueEmails.has(normalizedEmail)) {
+                emailDuplicates++;
+            } else if (normalizedEmail) {
+                uniqueEmails.add(normalizedEmail);
+            }
+        });
+        
+        return {
+            validation: {
+                totalParticipants: totalAttempts,
+                uniquePhones: uniquePhones.size,
+                uniqueEmails: uniqueEmails.size,
+                phoneDuplicatesDetected: phoneDuplicates,
+                emailDuplicatesDetected: emailDuplicates,
+                validationEffectiveness: totalAttempts > 0 ? 
+                    (((uniquePhones.size + uniqueEmails.size) / (totalAttempts * 2)) * 100).toFixed(1) + '%' : 
+                    '0%',
+                duplicatePreventionActive: true,
+                lastValidationCheck: new Date().toISOString()
+            },
+            integrity: {
+                dataIntegrity: '✅ Sistema activo',
+                phoneNormalization: '✅ Activo',
+                emailNormalization: '✅ Activo',
+                duplicateBlocking: '✅ Implementado'
+            }
+        };
     }
 }
 

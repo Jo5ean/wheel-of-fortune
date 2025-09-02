@@ -1,40 +1,49 @@
 {
   "prizes": {
-    "lapices": {
-      "name": "Lápices",
-      "stock": 50,
-      "initialStock": 50,
-      "baseProbability": 0.15,
-      "color": "#e74c3c",
-      "icon": "✏️",
-      "description": "Lápices de calidad premium"
-    },
     "vasos": {
-      "name": "Vasos",
-      "stock": 70,
-      "initialStock": 70,
-      "baseProbability": 0.20,
+      "name": "Vaso",
+      "stock": 60,
+      "initialStock": 60,
+      "baseProbability": 0.15,
       "color": "#3498db",
       "icon": "🥤",
       "description": "Vasos térmicos personalizados"
     },
-    "calcomanias": {
-      "name": "Calcomanías",
-      "stock": 300,
-      "initialStock": 300,
-      "baseProbability": 0.45,
+    "stickers": {
+      "name": "Sticker",
+      "stock": 900,
+      "initialStock": 900,
+      "baseProbability": 0.65,
       "color": "#f39c12",
       "icon": "🌟",
-      "description": "Calcomanías exclusivas"
+      "description": "Stickers exclusivos"
     },
-    "llaveros": {
-      "name": "Llaveros",
-      "stock": 110,
-      "initialStock": 110,
-      "baseProbability": 0.25,
+    "pad_mouse": {
+      "name": "Pad Mouse",
+      "stock": 20,
+      "initialStock": 20,
+      "baseProbability": 0.08,
+      "color": "#2ecc71",
+      "icon": "🖱️",
+      "description": "Pad mouse ergonómico"
+    },
+    "lapices": {
+      "name": "Lápiz",
+      "stock": 40,
+      "initialStock": 40,
+      "baseProbability": 0.10,
+      "color": "#e74c3c",
+      "icon": "✏️",
+      "description": "Lápiz"
+    },
+    "cuadernito": {
+      "name": "Cuaderno",
+      "stock": 8,
+      "initialStock": 8,
+      "baseProbability": 0.02,
       "color": "#9b59b6",
-      "icon": "🔑",
-      "description": "Llaveros personalizados"
+      "icon": "📓",
+      "description": "Cuaderno UCASAL"
     },
     "sigue_participando": {
       "name": "Sigue Participando",
@@ -47,21 +56,22 @@
     }
   },
   "settings": {
-    "stockInfluenceFactor": 0.3,
-    "minProbability": 0.02,
-    "maxProbability": 0.60,
-    "lastWinInfluence": 0.15,
+    "stockInfluenceFactor": 0.2,
+    "minProbability": 0.01,
+    "maxProbability": 0.70,
+    "lastWinInfluence": 0.5,
     "saveToLocalStorage": true
   },
   "statistics": {
     "totalSpins": 0,
     "prizesWon": {
-      "lapices": 0,
       "vasos": 0,
-      "calcomanias": 0,
-      "llaveros": 0,
+      "stickers": 0,
+      "pad_mouse": 0,
+      "lapices": 0,
+      "cuadernito": 0,
       "sigue_participando": 0
     },
     "lastUpdate": null
   }
-} 
+}

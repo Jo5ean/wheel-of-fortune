@@ -12,7 +12,7 @@ body {
   align-items: center;
   gap: 2rem;
   background: linear-gradient(to right, #004180 0%, #c7181f 100%);
-  font-family: 'Arial', sans-serif;
+  font-family: 'Arial', 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
   position: relative;
 }
 
@@ -36,7 +36,7 @@ body {
 
 /* Posicionamiento dinámico basado en viewport */
 .logo-container.top {
-  top: clamp(10px, 5vh, 60px); /* Responsive entre 10px y 60px basado en altura de viewport */
+  top: clamp(10px, 2vh, 60px); /* Responsive entre 10px y 60px basado en altura de viewport */
 }
 
 .logo-container.bottom {
@@ -53,6 +53,53 @@ body {
 .logo-container.top img {
   max-height: clamp(70px, 14vh, 140px);
   max-width: clamp(220px, 38vw, 450px);
+}
+
+/* Banderita de Sede San Rafael */
+.sede-banner {
+  position: fixed;
+  top: clamp(80px, 15vh, 180px); /* Justo debajo del logo UCASAL */
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9;
+  pointer-events: none;
+}
+
+.sede-text {
+  display: inline-block;
+  background: linear-gradient(135deg, #004180 0%, #0066cc 100%);
+  color: white;
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: clamp(12px, 2.5vw, 16px);
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  transition: all 0.3s ease;
+}
+
+/* Animación sutil */
+.sede-text {
+  animation: subtle-pulse 3s ease-in-out infinite;
+}
+
+@keyframes subtle-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+
+/* Responsive para la banderita */
+@media (max-width: 768px) {
+  .sede-banner {
+    top: clamp(60px, 15vh, 130px);
+  }
+  
+  .sede-text {
+    padding: 4px 12px;
+    font-size: 11px;
+  }
 }
 
 /* Media queries para casos específicos */
@@ -381,6 +428,19 @@ body {
   background: white;
   display: flex;
   gap: 1rem;
+  transition: all 0.3s ease;
+}
+
+.modal-actions.single-button {
+  justify-content: center;
+}
+
+.countdown-text {
+  font-size: 0.8rem;
+  color: #e74c3c;
+  text-align: center;
+  margin-top: 0.5rem;
+  font-weight: 500;
 }
 
 .modal-actions button {
@@ -400,6 +460,7 @@ body {
   background: linear-gradient(135deg, #667eea, #764ba2);
   color: white;
   box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+  flex: 1;
 }
 
 .btn-continue:hover {
@@ -407,19 +468,42 @@ body {
   box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
 }
 
+.btn-continue.full-width {
+  flex: 1;
+  font-size: 1.1rem;
+  padding: 1.2rem 1.5rem;
+}
+
 .btn-retry {
-  background: linear-gradient(135deg, #ff7043, #f4511e);
+  background: #95a5a6;
   color: white;
-  box-shadow: 0 4px 15px rgba(255, 112, 67, 0.3);
+  box-shadow: 0 2px 8px rgba(149, 165, 166, 0.2);
+  font-size: 0.9rem;
+  opacity: 0.7;
+  flex: 0.4;
+  transition: all 0.3s ease;
 }
 
-.btn-retry:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(255, 112, 67, 0.4);
+.btn-retry:hover:not(:disabled) {
+  background: #7f8c8d;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(149, 165, 166, 0.3);
+  opacity: 0.9;
 }
 
-.btn-retry:active {
-  transform: translateY(0);
+.btn-retry:disabled {
+  background: #bdc3c7;
+  color: #7f8c8d;
+  cursor: not-allowed;
+  opacity: 0.4;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-retry.countdown {
+  background: #e74c3c;
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 /* Responsive del modal */

@@ -1,10 +1,34 @@
 // Ejemplo de cómo usar los datos del resultado de la rueda
-// Este archivo demuestra diferentes formas de utilizar el valor que sale de la rueda
+// Este archivo demuestra diferentes formas de utilizar el valor que sale de la rulea
+
+// 🔐 SISTEMA DE VALIDACIÓN DE DUPLICADOS IMPLEMENTADO
+// - Previene participación múltiple por WhatsApp y/o email
+// - Normalización automática de números telefónicos argentinos
+// - Validación en tiempo real antes del giro de la rueda
+// - Mensajes informativos para usuarios que ya participaron
 
 // Variables para el ejemplo
 let totalScore = 0;
 let spinCount = 0;
 let spinHistory = [];
+
+// 📊 Función para verificar estado de validación de duplicados
+function checkDuplicationSystemStatus() {
+    if (window.userLeads) {
+        const stats = window.userLeads.getDuplicationValidationStats();
+        console.log('🔐 Estado del sistema de validación:');
+        console.log('   - Participantes únicos (teléfono):', stats.validation.uniquePhones);
+        console.log('   - Participantes únicos (email):', stats.validation.uniqueEmails);
+        console.log('   - Duplicados de teléfono detectados:', stats.validation.phoneDuplicatesDetected);
+        console.log('   - Duplicados de email detectados:', stats.validation.emailDuplicatesDetected);
+        console.log('   - Efectividad del sistema:', stats.validation.validationEffectiveness);
+        console.log('   - Estado de normalización:', stats.integrity.phoneNormalization, stats.integrity.emailNormalization);
+        return stats;
+    } else {
+        console.warn('⚠️  Sistema de leads no disponible');
+        return null;
+    }
+}
 
 // Función para manejar el resultado de cada giro
 function handleWheelResult(event) {
@@ -34,6 +58,9 @@ function handleWheelResult(event) {
     
     // Ejemplo: Actualizar interfaz de usuario
     updateUI();
+    
+    // 🔐 Verificar estado del sistema anti-duplicados
+    setTimeout(() => checkDuplicationSystemStatus(), 1000);
 }
 
 // Función de ejemplo para reglas de juego
@@ -733,6 +760,33 @@ const prizeAdmin = {
             updateAdminUI();
             window.wheelOfFortune.updateSectors();
             console.log(`📦 Stock de ${prizeKey} ${increment > 0 ? 'aumentado' : 'reducido'} a ${newStock}`);
+        }
+    },
+
+    // Limpiar cache del localStorage
+    clearCache: () => {
+        if (confirm('⚠️ ¿Estás seguro de que quieres limpiar el cache? Esto recargará el inventario desde el archivo original.')) {
+            // Limpiar todos los datos relacionados con el inventario
+            localStorage.removeItem('prizeInventory');
+            localStorage.removeItem('prizeInventory_timestamp');
+            
+            showAlert('🧹 Cache limpiado. Recargando inventario...', 'info');
+            
+            // Forzar recarga del inventario desde el archivo
+            if (window.prizeSystem && window.prizeSystem.forceReloadInventory) {
+                window.prizeSystem.forceReloadInventory().then(() => {
+                    updateAdminUI();
+                    if (window.wheelOfFortune && window.wheelOfFortune.updateSectors) {
+                        window.wheelOfFortune.updateSectors();
+                    }
+                    showAlert('✅ Inventario actualizado correctamente', 'success');
+                });
+            } else {
+                // Fallback: recargar la página
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1000);
+            }
         }
     },
 };

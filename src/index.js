@@ -4,11 +4,9 @@ let currentResult = null;
 let modalShown = false;
 
 const rand = (m, M) => Math.random() * (M - m) + m
-const spinEl = document.querySelector('#spin')
-const resultEl = document.querySelector('#result')
-const ctx = document.querySelector('#wheel').getContext('2d')
-const dia = ctx.canvas.width
-const rad = dia / 2
+
+// Variables del canvas y elementos DOM - se inicializan cuando el DOM esté listo
+let spinEl, resultEl, ctx, dia, rad;
 const PI = Math.PI
 const TAU = 2 * PI
 
@@ -17,6 +15,10 @@ let angVel = 0 // Angular velocity
 let ang = 0 // Angle in radians
 let isSpinning = false
 let predeterminedResult = null // Para el resultado controlado por probabilidades
+
+// Variables para el contador de reintentar
+let retryCountdownInterval = null
+let retryTimeLeft = 5
 
 // Variables para animación del resultado predeterminado
 let targetAngle = 0
@@ -247,8 +249,8 @@ function showPrizeModal(result) {
             <button class="btn-continue" onclick="acceptPrize()">
                 ✅ Continuar
             </button>
-            <button class="btn-retry" onclick="retryPrize()">
-                🔄 Reintentar
+            <button class="btn-retry" id="retryButton" onclick="retryPrize()">
+                🔄 Reintentar (<span id="retryCountdown">5</span>s)
             </button>
         </div>
     `;
@@ -259,7 +261,75 @@ function showPrizeModal(result) {
         modal.classList.add('show');
     });
     
+    // Iniciar countdown para reintentar
+    startRetryCountdown();
+    
     console.log('🎁 Modal mostrado - Premio pendiente:', prize.name);
+}
+
+// Función para iniciar el countdown del botón reintentar
+function startRetryCountdown() {
+    // Limpiar cualquier countdown previo
+    if (retryCountdownInterval) {
+        clearInterval(retryCountdownInterval);
+    }
+    
+    // Resetear tiempo
+    retryTimeLeft = 5;
+    
+    // Actualizar display inicial
+    updateRetryButton();
+    
+    // Iniciar countdown
+    retryCountdownInterval = setInterval(() => {
+        retryTimeLeft--;
+        updateRetryButton();
+        
+        // Si llega a 0, auto-aceptar premio
+        if (retryTimeLeft <= 0) {
+            clearInterval(retryCountdownInterval);
+            autoAcceptPrize();
+        }
+    }, 1000);
+    
+    console.log('⏰ Countdown de reintentar iniciado: 5 segundos');
+}
+
+// Actualizar el botón de reintentar con el tiempo restante
+function updateRetryButton() {
+    const countdownSpan = document.getElementById('retryCountdown');
+    const retryButton = document.getElementById('retryButton');
+    
+    if (countdownSpan && retryButton) {
+        countdownSpan.textContent = retryTimeLeft;
+        
+        // Cambiar estilo cuando quede poco tiempo
+        if (retryTimeLeft <= 2) {
+            retryButton.style.backgroundColor = '#e74c3c';
+            retryButton.style.animation = 'pulse 0.5s infinite alternate';
+        }
+        
+        // Deshabilitar si llega a 0
+        if (retryTimeLeft <= 0) {
+            retryButton.style.opacity = '0.5';
+            retryButton.style.pointerEvents = 'none';
+            countdownSpan.textContent = '0';
+        }
+    }
+}
+
+// Auto-aceptar premio cuando se acaba el tiempo
+function autoAcceptPrize() {
+    console.log('⏰ Tiempo agotado - Auto-aceptando premio...');
+    
+    // Limpiar countdown
+    if (retryCountdownInterval) {
+        clearInterval(retryCountdownInterval);
+        retryCountdownInterval = null;
+    }
+    
+    // Ejecutar la misma lógica que acceptPrize()
+    acceptPrize();
 }
 
 function rotate() {
@@ -340,6 +410,20 @@ function frame() {
 }
 
 async function init() {
+    // Inicializar elementos DOM
+    spinEl = document.querySelector('#spin');
+    resultEl = document.querySelector('#result');
+    const wheelCanvas = document.querySelector('#wheel');
+    
+    if (!wheelCanvas) {
+        console.error('❌ Elemento canvas #wheel no encontrado');
+        return;
+    }
+    
+    ctx = wheelCanvas.getContext('2d');
+    dia = ctx.canvas.width;
+    rad = dia / 2;
+    
     // Esperar a que el sistema de premios esté listo
     await waitForPrizeSystem();
     
@@ -443,6 +527,12 @@ function acceptPrize() {
 }
 
 function retryPrize() {
+    // Limpiar countdown si existe
+    if (retryCountdownInterval) {
+        clearInterval(retryCountdownInterval);
+        retryCountdownInterval = null;
+    }
+    
     console.log('🔄 Reintentando - Ejecutando nuevo giro...');
     
     // Cerrar modal actual
@@ -460,6 +550,12 @@ function retryPrize() {
 }
 
 function closePrizeModal() {
+    // Limpiar countdown si existe
+    if (retryCountdownInterval) {
+        clearInterval(retryCountdownInterval);
+        retryCountdownInterval = null;
+    }
+    
     const modal = document.getElementById('prizeModal');
     if (modal) {
         modal.classList.remove('show');
@@ -467,6 +563,8 @@ function closePrizeModal() {
             modal.style.display = 'none';
         }, 300);
     }
+    
+    console.log('❌ Modal de premio cerrado');
 }
 
 // Hacer funciones globales para los botones
@@ -487,8 +585,10 @@ function resetSpinButton() {
     modalShown = false;
     currentResult = null;
     
-    spinEl.textContent = 'GIRAR';
-    spinEl.style.pointerEvents = 'auto';
+    if (spinEl) {
+        spinEl.textContent = 'GIRAR';
+        spinEl.style.pointerEvents = 'auto';
+    }
     
     // Cerrar modal si está abierto
     const modal = document.getElementById('prizeModal');
