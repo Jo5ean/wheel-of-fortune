@@ -1,49 +1,40 @@
 {
   "prizes": {
-    "vasos": {
-      "name": "Vaso",
-      "stock": 60,
-      "initialStock": 60,
-      "baseProbability": 0.15,
-      "color": "#3498db",
-      "icon": "🥤",
-      "description": "Vasos térmicos personalizados"
-    },
-    "stickers": {
-      "name": "Sticker",
-      "stock": 900,
-      "initialStock": 900,
-      "baseProbability": 0.65,
-      "color": "#f39c12",
-      "icon": "🌟",
-      "description": "Stickers exclusivos"
-    },
-    "pad_mouse": {
-      "name": "Pad Mouse",
-      "stock": 20,
-      "initialStock": 20,
-      "baseProbability": 0.08,
-      "color": "#2ecc71",
-      "icon": "🖱️",
-      "description": "Pad mouse ergonómico"
-    },
     "lapices": {
-      "name": "Lápiz",
-      "stock": 40,
-      "initialStock": 40,
-      "baseProbability": 0.10,
+      "name": "Lápiz UCASAL",
+      "stock": 100,
+      "initialStock": 100,
+      "baseProbability": 0.35,
       "color": "#e74c3c",
       "icon": "✏️",
-      "description": "Lápiz"
+      "description": "Lápices UCASAL exclusivos"
     },
-    "cuadernito": {
-      "name": "Cuaderno",
-      "stock": 8,
-      "initialStock": 8,
-      "baseProbability": 0.02,
+    "globos": {
+      "name": "Globo UCASAL",
+      "stock": 26,
+      "initialStock": 26,
+      "baseProbability": 0.15,
       "color": "#9b59b6",
-      "icon": "📓",
-      "description": "Cuaderno UCASAL"
+      "icon": "🎈",
+      "description": "Globos UCASAL personalizados"
+    },
+    "stickers": {
+      "name": "Sticker UCASAL",
+      "stock": 648,
+      "initialStock": 648,
+      "baseProbability": 0.40,
+      "color": "#f39c12",
+      "icon": "🌟",
+      "description": "Stickers UCASAL exclusivos"
+    },
+    "vasos": {
+      "name": "Vaso UCASAL",
+      "stock": 10,
+      "initialStock": 10,
+      "baseProbability": 0.05,
+      "color": "#3498db",
+      "icon": "🥤",
+      "description": "Vasos UCASAL térmicos"
     },
     "sigue_participando": {
       "name": "Sigue Participando",
@@ -65,11 +56,10 @@
   "statistics": {
     "totalSpins": 0,
     "prizesWon": {
-      "vasos": 0,
-      "stickers": 0,
-      "pad_mouse": 0,
       "lapices": 0,
-      "cuadernito": 0,
+      "globos": 0,
+      "stickers": 0,
+      "vasos": 0,
       "sigue_participando": 0
     },
     "lastUpdate": null

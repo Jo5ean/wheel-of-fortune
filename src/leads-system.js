@@ -304,21 +304,52 @@ class LeadsSystem {
             form.addEventListener('submit', (e) => this.handleFormSubmit(e));
         }
 
-        // Validación en tiempo real
-        const inputs = ['fullName', 'phone', 'email'];
-        inputs.forEach(inputId => {
+        // Validación en tiempo real para campos simples
+        const simpleInputs = ['fullName'];
+        simpleInputs.forEach(inputId => {
             const input = document.getElementById(inputId);
             if (input) {
                 input.addEventListener('blur', () => this.validateField(inputId));
                 input.addEventListener('input', () => {
                     this.clearFieldError(inputId);
-                    // Restaurar borde del email si estaba resaltado
-                    if (inputId === 'email') {
-                        input.style.borderColor = '';
-                        input.style.borderWidth = '';
+                });
+            }
+        });
+
+        // Validación para campos de teléfono
+        const phoneInputs = ['phoneArea', 'phoneNumber'];
+        phoneInputs.forEach(inputId => {
+            const input = document.getElementById(inputId);
+            if (input) {
+                input.addEventListener('blur', () => this.validatePhoneFields());
+                input.addEventListener('input', () => {
+                    const errorElement = document.getElementById('phone-error');
+                    if (errorElement) {
+                        errorElement.style.display = 'none';
                     }
                 });
             }
+        });
+
+        // Validación para campos de email
+        const emailInputs = ['emailUser', 'emailDomain'];
+        emailInputs.forEach(inputId => {
+            const input = document.getElementById(inputId);
+            if (input) {
+                input.addEventListener('blur', () => this.validateEmailFields());
+                input.addEventListener('input', () => {
+                    const errorElement = document.getElementById('email-error');
+                    if (errorElement) {
+                        errorElement.style.display = 'none';
+                    }
+                });
+            }
+        });
+
+        // Validación para situación académica
+        const academicRadios = document.querySelectorAll('input[name="academicStatus"]');
+        academicRadios.forEach(radio => {
+            radio.addEventListener('change', () => this.validateAcademicStatus());
         });
 
         // Escuchar cuando el sistema local esté listo
@@ -432,25 +463,141 @@ class LeadsSystem {
         }
     }
 
-    // Limpiar advertencia de duplicados
     // Limpiar todos los errores
     clearAllErrors() {
-        const inputs = ['fullName', 'phone', 'email'];
-        inputs.forEach(inputId => this.clearFieldError(inputId));
+        const errorElements = document.querySelectorAll('.error-message');
+        errorElements.forEach(error => {
+            error.style.display = 'none';
+        });
+        
+        const inputElements = document.querySelectorAll('input.error');
+        inputElements.forEach(input => {
+            input.classList.remove('error');
+        });
     }
 
     // Validar formulario completo
     validateForm() {
-        const fields = ['fullName', 'phone', 'email'];
         let isValid = true;
 
-        fields.forEach(fieldId => {
-            if (!this.validateField(fieldId)) {
-                isValid = false;
-            }
-        });
+        // Validar nombre
+        if (!this.validateField('fullName')) {
+            isValid = false;
+        }
+
+        // Validar teléfono (área + número)
+        if (!this.validatePhoneFields()) {
+            isValid = false;
+        }
+
+        // Validar email (usuario + dominio)
+        if (!this.validateEmailFields()) {
+            isValid = false;
+        }
+
+        // Validar situación académica
+        if (!this.validateAcademicStatus()) {
+            isValid = false;
+        }
 
         return isValid;
+    }
+
+    // Validar campos de teléfono
+    validatePhoneFields() {
+        const phoneArea = document.getElementById('phoneArea');
+        const phoneNumber = document.getElementById('phoneNumber');
+        const errorElement = document.getElementById('phone-error');
+        
+        const area = phoneArea.value.trim();
+        const number = phoneNumber.value.trim();
+        
+        let isValid = true;
+        let errorMessage = '';
+
+        if (!area || area.length < 2) {
+            errorMessage = 'Ingresa el código de área (ej: 11, 261)';
+            isValid = false;
+        } else if (!number || number.length < 6) {
+            errorMessage = 'Ingresa un número válido (ej: 1234-5678)';
+            isValid = false;
+        } else if (!/^\d+$/.test(area)) {
+            errorMessage = 'El código de área solo debe contener números';
+            isValid = false;
+        } else if (!/^[\d\-]+$/.test(number)) {
+            errorMessage = 'El número solo debe contener números y guiones';
+            isValid = false;
+        }
+
+        if (isValid) {
+            phoneArea.classList.remove('error');
+            phoneNumber.classList.remove('error');
+            errorElement.style.display = 'none';
+        } else {
+            phoneArea.classList.add('error');
+            phoneNumber.classList.add('error');
+            errorElement.textContent = errorMessage;
+            errorElement.style.display = 'block';
+        }
+
+        return isValid;
+    }
+
+    // Validar campos de email
+    validateEmailFields() {
+        const emailUser = document.getElementById('emailUser');
+        const emailDomain = document.getElementById('emailDomain');
+        const errorElement = document.getElementById('email-error');
+        
+        const user = emailUser.value.trim();
+        const domain = emailDomain.value.trim();
+        
+        let isValid = true;
+        let errorMessage = '';
+
+        if (!user || user.length < 2) {
+            errorMessage = 'Ingresa tu nombre de usuario (ej: tunombre)';
+            isValid = false;
+        } else if (!domain || domain.length < 4) {
+            errorMessage = 'Ingresa un dominio válido (ej: gmail.com)';
+            isValid = false;
+        } else if (!/^[a-zA-Z0-9áéíóúüñÁÉÍÓÚÜÑ._+-]+$/.test(user)) {
+            errorMessage = 'El usuario contiene caracteres no válidos';
+            isValid = false;
+        } else if (!/^[a-zA-Z0-9áéíóúüñÁÉÍÓÚÜÑ.-]+\.[a-zA-Z]{2,}$/.test(domain)) {
+            errorMessage = 'Ingresa un dominio válido (ej: gmail.com, hotmail.com)';
+            isValid = false;
+        }
+
+        if (isValid) {
+            emailUser.classList.remove('error');
+            emailDomain.classList.remove('error');
+            errorElement.style.display = 'none';
+        } else {
+            emailUser.classList.add('error');
+            emailDomain.classList.add('error');
+            errorElement.textContent = errorMessage;
+            errorElement.style.display = 'block';
+        }
+
+        return isValid;
+    }
+
+    // Validar situación académica
+    validateAcademicStatus() {
+        const academicRadios = document.querySelectorAll('input[name="academicStatus"]');
+        const errorElement = document.getElementById('academic-error');
+        
+        const isSelected = Array.from(academicRadios).some(radio => radio.checked);
+        
+        if (isSelected) {
+            errorElement.style.display = 'none';
+            return true;
+        } else {
+            errorElement.textContent = 'Por favor selecciona tu situación académica';
+            errorElement.style.display = 'block';
+            return false;
+        }
     }
 
     // Manejar envío del formulario
@@ -463,8 +610,19 @@ class LeadsSystem {
 
         // Capturar datos del formulario
         const formData = new FormData(event.target);
-        const phone = formData.get('phone').trim();
-        const email = formData.get('email').trim().toLowerCase();
+        
+        // Construir teléfono completo
+        const phoneArea = formData.get('phoneArea').trim();
+        const phoneNumber = formData.get('phoneNumber').trim();
+        const phone = `+54 ${phoneArea} ${phoneNumber}`;
+        
+        // Construir email completo
+        const emailUser = formData.get('emailUser').trim();
+        const emailDomain = formData.get('emailDomain').trim();
+        const email = `${emailUser}@${emailDomain}`.toLowerCase();
+        
+        // Obtener situación académica
+        const academicStatus = formData.get('academicStatus');
         
         // 🔍 VERIFICAR PARTICIPACIÓN DUPLICADA (SOLO EMAIL)
         const participationCheck = this.checkExistingParticipation(phone, email);
@@ -481,6 +639,7 @@ class LeadsSystem {
             fullName: formData.get('fullName').trim(),
             phone: phone,
             email: email,
+            academicStatus: academicStatus,
             timestamp: new Date().toISOString(),
             ipAddress: null, // Se podría implementar con una API
             userAgent: navigator.userAgent,

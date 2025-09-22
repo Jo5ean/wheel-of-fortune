@@ -88,10 +88,10 @@ function calculateTargetAngle(targetSectorIndex) {
     // SOLUCIÓN CORRECTA para 5 sectores: Encontrar un ángulo que haga getIndex() = targetSectorIndex
     // Cada sector ocupa 360°/5 = 72° del círculo
     const validRangesForGetIndex = {
-        0: { min: 289, max: 360 },  // Lápices: ~289°-360° (+ 0°)
-        1: { min: 217, max: 288 },  // Vasos: ~217°-288°
-        2: { min: 145, max: 216 },  // Calcomanías: ~145°-216°  
-        3: { min: 73, max: 144 },   // Llaveros: ~73°-144°
+        0: { min: 289, max: 360 },  // Lápices UCASAL: ~289°-360° (+ 0°)
+        1: { min: 217, max: 288 },  // Globos UCASAL: ~217°-288°
+        2: { min: 145, max: 216 },  // Stickers UCASAL: ~145°-216°  
+        3: { min: 73, max: 144 },   // Vasos UCASAL: ~73°-144°
         4: { min: 1, max: 72 }      // Sigue Participando: ~1°-72°
     };
     
@@ -104,7 +104,7 @@ function calculateTargetAngle(targetSectorIndex) {
     // Elegir ángulo aleatorio en el rango válido para getIndex()
     let chosenAngle;
     if (targetSectorIndex === 0) {
-        // Lápices: elegir entre 0° o 289°-360°
+        // Lápices UCASAL: elegir entre 0° o 289°-360°
         chosenAngle = Math.random() > 0.5 ? 0 : rand(range.min, range.max);
     } else {
         chosenAngle = rand(range.min, range.max);
@@ -233,42 +233,62 @@ function showPrizeModal(result) {
     const isWin = prize.name !== 'Sigue Participando';
     
     modalContent.innerHTML = `
-        <div class="prize-announcement">
-            <div class="celebration-header">
+        <div class="prize-announcement" role="main">
+            <div class="celebration-header" id="prizeModalTitle" role="heading" aria-level="1">
                 ${isWin ? '🎉 ¡FELICITACIONES! 🎉' : '😊 ¡Sigue Intentando! 😊'}
             </div>
-            <div class="prize-icon" style="background: ${prize.color};">
+            <div class="prize-icon" style="background: ${prize.color};" role="img" aria-label="Icono del premio: ${prize.name}">
                 ${prize.icon}
             </div>
             <h2 class="prize-name">Te ganaste:</h2>
-            <h1 class="prize-title">${prize.name}</h1>
+            <h1 class="prize-title" id="prizeModalDescription">${prize.name}</h1>
             ${prize.description ? `<p class="prize-description">${prize.description}</p>` : ''}
-            <p class="spin-counter">Giro #${totalSpins}</p>
+            <p class="spin-counter" aria-label="Número de giro actual">Giro #${totalSpins}</p>
         </div>
-        <div class="modal-actions">
-            <button class="btn-continue" onclick="acceptPrize()">
-                ✅ Continuar
+        
+        <!-- Countdown simple y centrado -->
+        <div class="countdown-simple" role="timer" aria-live="polite">
+            <div class="countdown-circle">
+                <span id="retryCountdown" class="countdown-number">5</span>
+            </div>
+            <div class="countdown-progress" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+                <div id="countdownBar" class="countdown-bar"></div>
+            </div>
+        </div>
+        
+        <div class="modal-actions" role="group" aria-label="Acciones disponibles">
+            <button class="btn-continue primary-action" onclick="acceptPrize()" id="acceptButton" aria-describedby="acceptHelp">
+                <span class="btn-icon" aria-hidden="true">✅</span>
+                <span class="btn-text">Aceptar Premio</span>
             </button>
-            <button class="btn-retry" id="retryButton" onclick="retryPrize()">
-                🔄 Reintentar (<span id="retryCountdown">5</span>s)
+            <button class="btn-retry secondary-action" id="retryButton" onclick="retryPrize()" aria-describedby="retryHelp">
+                <span class="btn-icon" aria-hidden="true">🔄</span>
+                <span class="btn-text">Intentar de Nuevo</span>
             </button>
+            <div id="acceptHelp" class="sr-only">Confirma y acepta el premio obtenido</div>
+            <div id="retryHelp" class="sr-only">Descarta este resultado y gira la rueda nuevamente</div>
         </div>
     `;
     
     // Mostrar modal con animación
     modal.style.display = 'flex';
+    modal.setAttribute('aria-hidden', 'false');
     requestAnimationFrame(() => {
         modal.classList.add('show');
+        // Enfocar el primer elemento después de la animación
+        setTimeout(() => {
+            focusFirstElementInModal(modal);
+        }, 100);
     });
     
-    // Iniciar countdown para reintentar
-    startRetryCountdown();
+    // Iniciar countdown mejorado
+    startImprovedCountdown();
     
     console.log('🎁 Modal mostrado - Premio pendiente:', prize.name);
 }
 
-// Función para iniciar el countdown del botón reintentar
-function startRetryCountdown() {
+// Función mejorada para iniciar el countdown con mejor UX
+function startImprovedCountdown() {
     // Limpiar cualquier countdown previo
     if (retryCountdownInterval) {
         clearInterval(retryCountdownInterval);
@@ -276,14 +296,15 @@ function startRetryCountdown() {
     
     // Resetear tiempo
     retryTimeLeft = 5;
+    const totalTime = 5;
     
     // Actualizar display inicial
-    updateRetryButton();
+    updateImprovedCountdown(totalTime);
     
     // Iniciar countdown
     retryCountdownInterval = setInterval(() => {
         retryTimeLeft--;
-        updateRetryButton();
+        updateImprovedCountdown(totalTime);
         
         // Si llega a 0, auto-aceptar premio
         if (retryTimeLeft <= 0) {
@@ -292,30 +313,78 @@ function startRetryCountdown() {
         }
     }, 1000);
     
-    console.log('⏰ Countdown de reintentar iniciado: 5 segundos');
+    console.log('⏰ Countdown mejorado iniciado: 5 segundos');
 }
 
-// Actualizar el botón de reintentar con el tiempo restante
-function updateRetryButton() {
+// Función de compatibilidad para mantener el código existente
+function startRetryCountdown() {
+    startImprovedCountdown();
+}
+
+// Función mejorada para actualizar el countdown con mejor feedback visual
+function updateImprovedCountdown(totalTime) {
     const countdownSpan = document.getElementById('retryCountdown');
+    const countdownBar = document.getElementById('countdownBar');
     const retryButton = document.getElementById('retryButton');
+    const acceptButton = document.getElementById('acceptButton');
+    const progressContainer = countdownBar?.parentElement;
     
-    if (countdownSpan && retryButton) {
+    if (countdownSpan) {
         countdownSpan.textContent = retryTimeLeft;
+        countdownSpan.setAttribute('aria-label', `${retryTimeLeft} segundos restantes`);
         
-        // Cambiar estilo cuando quede poco tiempo
-        if (retryTimeLeft <= 2) {
-            retryButton.style.backgroundColor = '#e74c3c';
-            retryButton.style.animation = 'pulse 0.5s infinite alternate';
+        // Actualizar barra de progreso
+        if (countdownBar && progressContainer) {
+            const progress = ((totalTime - retryTimeLeft) / totalTime) * 100;
+            countdownBar.style.width = `${progress}%`;
+            
+            // Actualizar atributos ARIA del progressbar
+            progressContainer.setAttribute('aria-valuenow', totalTime - retryTimeLeft);
+            progressContainer.setAttribute('aria-valuetext', `${retryTimeLeft} segundos restantes de ${totalTime}`);
+            
+            // Cambiar color según el tiempo restante
+            if (retryTimeLeft <= 2) {
+                countdownBar.style.backgroundColor = '#e74c3c'; // Rojo urgente
+                countdownSpan.style.color = '#e74c3c';
+            } else if (retryTimeLeft <= 3) {
+                countdownBar.style.backgroundColor = '#f39c12'; // Naranja advertencia
+                countdownSpan.style.color = '#f39c12';
+            } else {
+                countdownBar.style.backgroundColor = '#3498db'; // Azul normal
+                countdownSpan.style.color = '#3498db';
+            }
         }
         
-        // Deshabilitar si llega a 0
+        // Efectos visuales en botones
+        if (retryTimeLeft <= 2) {
+            if (retryButton) {
+                retryButton.style.animation = 'pulse 0.5s infinite alternate';
+                retryButton.setAttribute('aria-label', 'Intentar de nuevo - ¡Tiempo casi agotado!');
+            }
+            if (acceptButton) {
+                acceptButton.style.animation = 'glow 1s infinite alternate';
+                acceptButton.style.boxShadow = '0 0 20px rgba(52, 152, 219, 0.5)';
+                acceptButton.setAttribute('aria-label', 'Aceptar premio - Recomendado');
+            }
+        }
+        
+        // Deshabilitar botón de reintentar si llega a 0
         if (retryTimeLeft <= 0) {
-            retryButton.style.opacity = '0.5';
-            retryButton.style.pointerEvents = 'none';
+            if (retryButton) {
+                retryButton.style.opacity = '0.5';
+                retryButton.style.pointerEvents = 'none';
+                retryButton.setAttribute('aria-disabled', 'true');
+                retryButton.setAttribute('aria-label', 'Intentar de nuevo - No disponible');
+            }
             countdownSpan.textContent = '0';
+            countdownSpan.setAttribute('aria-label', 'Tiempo agotado');
         }
     }
+}
+
+// Función de compatibilidad para mantener el código existente
+function updateRetryButton() {
+    updateImprovedCountdown(5);
 }
 
 // Auto-aceptar premio cuando se acaba el tiempo
@@ -457,6 +526,9 @@ async function init() {
         e.preventDefault(); // Prevenir scroll accidental
     });
     
+    // Optimizaciones para dispositivos touch
+    setupTouchOptimizations();
+    
     console.log('🎮 Rueda de premios inicializada');
 }
 
@@ -486,15 +558,26 @@ function createPrizeModal() {
     const modal = document.createElement('div');
     modal.id = 'prizeModal';
     modal.className = 'prize-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-labelledby', 'prizeModalTitle');
+    modal.setAttribute('aria-describedby', 'prizeModalDescription');
+    modal.setAttribute('aria-hidden', 'true');
+    modal.setAttribute('aria-modal', 'true');
     modal.innerHTML = `
-        <div class="modal-backdrop"></div>
-        <div class="modal-content"></div>
+        <div class="modal-backdrop" aria-hidden="true"></div>
+        <div class="modal-content" role="document"></div>
     `;
     document.body.appendChild(modal);
     return modal;
 }
 
 function acceptPrize() {
+    // Limpiar countdown si existe
+    if (retryCountdownInterval) {
+        clearInterval(retryCountdownInterval);
+        retryCountdownInterval = null;
+    }
+    
     // Aplicar el resultado al sistema (descuento de stock, estadísticas)
     window.prizeSystem.applyPrizeResult(currentResult);
     
@@ -549,6 +632,7 @@ function retryPrize() {
     }, 300);
 }
 
+
 function closePrizeModal() {
     // Limpiar countdown si existe
     if (retryCountdownInterval) {
@@ -559,8 +643,11 @@ function closePrizeModal() {
     const modal = document.getElementById('prizeModal');
     if (modal) {
         modal.classList.remove('show');
+        modal.setAttribute('aria-hidden', 'true');
         setTimeout(() => {
             modal.style.display = 'none';
+            // Restaurar foco al botón principal
+            restoreFocusAfterModal();
         }, 300);
     }
     
@@ -576,6 +663,319 @@ if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
 } else {
     init();
+}
+
+// ========================================
+// SOPORTE PARA NAVEGACIÓN POR TECLADO
+// ========================================
+
+// Variables para manejo de foco
+let focusableElements = [];
+let currentFocusIndex = 0;
+let modalOpen = false;
+
+// Función para obtener elementos focusables
+function getFocusableElements(container = document) {
+    const selector = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+    return Array.from(container.querySelectorAll(selector)).filter(el => {
+        return !el.disabled && !el.hidden && el.offsetWidth > 0 && el.offsetHeight > 0;
+    });
+}
+
+// Función para manejar navegación por teclado en modales
+function handleModalKeyNavigation(event, modal) {
+    const focusableElements = getFocusableElements(modal);
+    const firstElement = focusableElements[0];
+    const lastElement = focusableElements[focusableElements.length - 1];
+    
+    if (event.key === 'Tab') {
+        if (event.shiftKey) {
+            // Shift + Tab (hacia atrás)
+            if (document.activeElement === firstElement) {
+                event.preventDefault();
+                lastElement.focus();
+            }
+        } else {
+            // Tab (hacia adelante)
+            if (document.activeElement === lastElement) {
+                event.preventDefault();
+                firstElement.focus();
+            }
+        }
+    }
+}
+
+// Event listener global para navegación por teclado
+document.addEventListener('keydown', function(event) {
+    // Manejar Escape para cerrar modales
+    if (event.key === 'Escape') {
+        const prizeModal = document.getElementById('prizeModal');
+        const userModal = document.getElementById('userDataModal');
+        
+        if (prizeModal && !prizeModal.classList.contains('hidden') && prizeModal.style.display !== 'none') {
+            event.preventDefault();
+            // En el modal de premios, Escape acepta el premio (comportamiento seguro)
+            acceptPrize();
+            return;
+        }
+        
+        if (userModal && window.userLeads && typeof window.userLeads.closeModal === 'function') {
+            event.preventDefault();
+            window.userLeads.closeModal();
+            return;
+        }
+    }
+    
+    // Manejar Enter/Space en el botón de girar
+    if ((event.key === 'Enter' || event.key === ' ') && document.activeElement?.id === 'spin') {
+        event.preventDefault();
+        if (!isSpinning) {
+            document.activeElement.click();
+        }
+    }
+    
+    // Navegación por teclado en modales
+    const prizeModal = document.getElementById('prizeModal');
+    const userModal = document.getElementById('userDataModal');
+    
+    if (prizeModal && !prizeModal.classList.contains('hidden') && prizeModal.style.display !== 'none') {
+        handleModalKeyNavigation(event, prizeModal);
+        
+        // Atajos de teclado en modal de premios
+        if (event.key === 'Enter' && !event.shiftKey) {
+            // Enter acepta el premio
+            event.preventDefault();
+            acceptPrize();
+        } else if (event.key === 'r' || event.key === 'R') {
+            // R para reintentar
+            event.preventDefault();
+            retryPrize();
+        }
+    }
+    
+    if (userModal && userModal.style.display !== 'none') {
+        handleModalKeyNavigation(event, userModal);
+    }
+});
+
+// Función para enfocar el primer elemento focusable en un modal
+function focusFirstElementInModal(modal) {
+    const focusableElements = getFocusableElements(modal);
+    if (focusableElements.length > 0) {
+        focusableElements[0].focus();
+    }
+}
+
+// Función para restaurar el foco después de cerrar un modal
+function restoreFocusAfterModal() {
+    const spinButton = document.getElementById('spin');
+    if (spinButton) {
+        spinButton.focus();
+    }
+}
+
+// ========================================
+// OPTIMIZACIONES PARA DISPOSITIVOS TOUCH
+// ========================================
+
+function setupTouchOptimizations() {
+    const canvas = document.getElementById('wheel');
+    const wheelContainer = document.getElementById('wheelOfFortune');
+    
+    if (!canvas || !wheelContainer) return;
+    
+    // Detectar si es dispositivo touch
+    const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    
+    if (isTouchDevice) {
+        console.log('📱 Dispositivo touch detectado - Aplicando optimizaciones');
+        
+        // Optimizar canvas para touch
+        optimizeCanvasForTouch(canvas);
+        
+        // Mejorar área de toque del botón
+        optimizeButtonForTouch();
+        
+        // Prevenir zoom accidental
+        preventAccidentalZoom();
+        
+        // Optimizar modales para touch
+        optimizeModalsForTouch();
+        
+        // Añadir indicadores visuales para touch
+        addTouchIndicators();
+    }
+}
+
+function optimizeCanvasForTouch(canvas) {
+    // Hacer el canvas más responsivo al touch
+    canvas.style.touchAction = 'manipulation';
+    canvas.style.userSelect = 'none';
+    canvas.style.webkitUserSelect = 'none';
+    canvas.style.webkitTouchCallout = 'none';
+    
+    // Mejorar la calidad visual en pantallas de alta densidad
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    
+    // Solo ajustar si es necesario para evitar problemas
+    if (dpr > 1 && rect.width < 600) {
+        const ctx = canvas.getContext('2d');
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
+        canvas.style.width = rect.width + 'px';
+        canvas.style.height = rect.height + 'px';
+        
+        console.log('🎨 Canvas optimizado para alta densidad de píxeles');
+    }
+}
+
+function optimizeButtonForTouch() {
+    const spinButton = document.getElementById('spin');
+    if (!spinButton) return;
+    
+    // Asegurar área mínima de toque (44px según guidelines)
+    const currentSize = spinButton.getBoundingClientRect();
+    if (currentSize.width < 44 || currentSize.height < 44) {
+        spinButton.style.minWidth = '44px';
+        spinButton.style.minHeight = '44px';
+        spinButton.style.padding = 'max(12px, 0.75rem)';
+    }
+    
+    // Mejorar feedback táctil
+    spinButton.style.touchAction = 'manipulation';
+    spinButton.style.webkitTapHighlightColor = 'rgba(52, 152, 219, 0.3)';
+    
+    // Añadir efecto de presión
+    spinButton.addEventListener('touchstart', function() {
+        this.style.transform = 'scale(0.95)';
+        this.style.transition = 'transform 0.1s ease';
+    });
+    
+    spinButton.addEventListener('touchend', function() {
+        this.style.transform = 'scale(1)';
+    });
+    
+    spinButton.addEventListener('touchcancel', function() {
+        this.style.transform = 'scale(1)';
+    });
+}
+
+function preventAccidentalZoom() {
+    // Prevenir zoom con doble tap en elementos específicos
+    const elementsToProtect = ['#wheel', '#spin', '.modal-content'];
+    
+    elementsToProtect.forEach(selector => {
+        const element = document.querySelector(selector);
+        if (element) {
+            element.style.touchAction = 'manipulation';
+        }
+    });
+    
+    // Prevenir zoom con pellizco en el área de juego
+    const wheelContainer = document.getElementById('wheelOfFortune');
+    if (wheelContainer) {
+        wheelContainer.addEventListener('touchstart', function(e) {
+            if (e.touches.length > 1) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+        
+        wheelContainer.addEventListener('touchmove', function(e) {
+            if (e.touches.length > 1) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+    }
+}
+
+function optimizeModalsForTouch() {
+    // Optimizar botones de modales para touch
+    document.addEventListener('DOMContentLoaded', function() {
+        const observer = new MutationObserver(function(mutations) {
+            mutations.forEach(function(mutation) {
+                if (mutation.type === 'childList') {
+                    // Buscar nuevos botones en modales
+                    const modalButtons = document.querySelectorAll('.modal-content button, .primary-action, .secondary-action');
+                    modalButtons.forEach(button => {
+                        if (!button.hasAttribute('data-touch-optimized')) {
+                            optimizeModalButtonForTouch(button);
+                            button.setAttribute('data-touch-optimized', 'true');
+                        }
+                    });
+                }
+            });
+        });
+        
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true
+        });
+    });
+}
+
+function optimizeModalButtonForTouch(button) {
+    // Asegurar área mínima de toque
+    button.style.minHeight = '48px';
+    button.style.minWidth = '120px';
+    button.style.touchAction = 'manipulation';
+    
+    // Mejorar espaciado en móviles
+    if (window.innerWidth <= 768) {
+        button.style.padding = '14px 20px';
+        button.style.fontSize = '16px'; // Evitar zoom en iOS
+    }
+    
+    // Añadir feedback táctil
+    button.addEventListener('touchstart', function() {
+        this.style.transform = 'scale(0.97)';
+        this.style.transition = 'transform 0.1s ease';
+    });
+    
+    button.addEventListener('touchend', function() {
+        this.style.transform = 'scale(1)';
+    });
+}
+
+function addTouchIndicators() {
+    // Añadir indicador visual sutil para elementos interactivos en touch
+    const style = document.createElement('style');
+    style.textContent = `
+        @media (hover: none) and (pointer: coarse) {
+            /* Estilos específicos para dispositivos touch */
+            #spin::after {
+                content: '👆';
+                position: absolute;
+                top: -30px;
+                left: 50%;
+                transform: translateX(-50%);
+                font-size: 20px;
+                opacity: 0.7;
+                animation: bounce 2s infinite;
+            }
+            
+            @keyframes bounce {
+                0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+                40% { transform: translateX(-50%) translateY(-10px); }
+                60% { transform: translateX(-50%) translateY(-5px); }
+            }
+            
+            /* Ocultar indicador después del primer toque */
+            #spin.touched::after {
+                display: none;
+            }
+        }
+    `;
+    document.head.appendChild(style);
+    
+    // Ocultar indicador después del primer toque
+    const spinButton = document.getElementById('spin');
+    if (spinButton) {
+        spinButton.addEventListener('touchstart', function() {
+            this.classList.add('touched');
+        }, { once: true });
+    }
 }
 
 // Función para resetear estado del botón si se queda buggeado

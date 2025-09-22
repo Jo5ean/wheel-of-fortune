@@ -17,12 +17,12 @@ class PrizeSystem {
             if (savedData) {
                 const savedInventory = JSON.parse(savedData);
                 
-                // Verificar si el inventario tiene la estructura nueva (6 premios)
-                const expectedPrizes = ['vasos', 'stickers', 'pad_mouse', 'lapices', 'cuadernito', 'sigue_participando'];
+                // Verificar si el inventario tiene la estructura nueva (5 premios)
+                const expectedPrizes = ['lapices', 'globos', 'stickers', 'vasos', 'sigue_participando'];
                 const currentPrizes = Object.keys(savedInventory.prizes || {});
                 const hasNewStructure = expectedPrizes.every(prize => currentPrizes.includes(prize));
                 
-                if (hasNewStructure && currentPrizes.length === 6) {
+                if (hasNewStructure && currentPrizes.length === 5) {
                     this.inventory = savedInventory;
                     console.log('📦 Inventario cargado desde localStorage (estructura actualizada)');
                 } else {
@@ -57,30 +57,25 @@ class PrizeSystem {
     createDefaultInventory() {
         this.inventory = {
             prizes: {
-                vasos: {
-                    name: "Vaso", stock: 60, initialStock: 60,
-                    baseProbability: 0.20, color: "#3498db", icon: "🥤",
-                    description: "Vasos térmicos personalizados"
+                lapices: {
+                    name: "Lápiz UCASAL", stock: 100, initialStock: 100,
+                    baseProbability: 0.35, color: "#e74c3c", icon: "✏️",
+                    description: "Lápices UCASAL exclusivos"
+                },
+                globos: {
+                    name: "Globo UCASAL", stock: 26, initialStock: 26,
+                    baseProbability: 0.15, color: "#9b59b6", icon: "🎈",
+                    description: "Globos UCASAL personalizados"
                 },
                 stickers: {
-                    name: "Sticker", stock: 900, initialStock: 900,
-                    baseProbability: 0.45, color: "#f39c12", icon: "🌟",
-                    description: "Stickers exclusivos"
+                    name: "Sticker UCASAL", stock: 648, initialStock: 648,
+                    baseProbability: 0.40, color: "#f39c12", icon: "🌟",
+                    description: "Stickers UCASAL exclusivos"
                 },
-                pad_mouse: {
-                    name: "Pad Mouse", stock: 20, initialStock: 20,
-                    baseProbability: 0.10, color: "#2ecc71", icon: "🖱️",
-                    description: "Pad mouse ergonómico"
-                },
-                lapices: {
-                    name: "Lápiz", stock: 40, initialStock: 40,
-                    baseProbability: 0.15, color: "#e74c3c", icon: "✏️",
-                    description: "Lápices de calidad premium"
-                },
-                cuadernito: {
-                    name: "Cuadernito UCASAL", stock: 8, initialStock: 8,
-                    baseProbability: 0.05, color: "#9b59b6", icon: "📓",
-                    description: "Cuaderno exclusivo UCASAL"
+                vasos: {
+                    name: "Vaso UCASAL", stock: 10, initialStock: 10,
+                    baseProbability: 0.05, color: "#3498db", icon: "🥤",
+                    description: "Vasos UCASAL térmicos"
                 },
                 sigue_participando: {
                     name: "Sigue Participando", stock: -1, initialStock: -1,
@@ -98,7 +93,7 @@ class PrizeSystem {
             statistics: {
                 totalSpins: 0,
                 prizesWon: {
-                    vasos: 0, stickers: 0, pad_mouse: 0, lapices: 0, cuadernito: 0, sigue_participando: 0
+                    lapices: 0, globos: 0, stickers: 0, vasos: 0, sigue_participando: 0
                 },
                 lastUpdate: null
             }
@@ -368,20 +363,21 @@ class PrizeSystem {
     // Reiniciar inventario
     resetInventory() {
         for (const [key, prize] of Object.entries(this.inventory.prizes)) {
-            if (prize.initialStock > 0) {
+            if (prize.initialStock !== undefined) {
                 prize.stock = prize.initialStock;
             }
         }
         
         this.inventory.statistics.totalSpins = 0;
         this.inventory.statistics.prizesWon = {
-            vasos: 0, stickers: 0, pad_mouse: 0, lapices: 0, cuadernito: 0, sigue_participando: 0
+            lapices: 0, globos: 0, stickers: 0, vasos: 0, sigue_participando: 0
         };
         
         this.lastWinner = null;
+        this.consecutiveWins.clear();
         this.saveInventory();
         
-        console.log('🔄 Inventario reiniciado');
+        console.log('🔄 Inventario reiniciado a valores iniciales');
     }
 
     // Ajustar stock manualmente (para administración)
