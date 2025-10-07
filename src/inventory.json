@@ -20,8 +20,8 @@
     },
     "stickers": {
       "name": "Sticker UCASAL",
-      "stock": 648,
-      "initialStock": 648,
+      "stock": 970,
+      "initialStock": 970,
       "baseProbability": 0.40,
       "color": "#f39c12",
       "icon": "🌟",

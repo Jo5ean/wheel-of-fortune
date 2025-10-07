@@ -235,7 +235,9 @@ function updateAdminUI() {
     
     let stockInfo = '';
     for (const [key, prize] of Object.entries(window.prizeSystem.inventory.prizes)) {
-        const prob = (probabilities[key] * 100).toFixed(1);
+        // Manejar casos donde la probabilidad es undefined (stock = 0)
+        const probability = probabilities[key] || 0;
+        const prob = (probability * 100).toFixed(1);
         const isSigueParticipando = key === 'sigue_participando';
         const isDisabled = isSigueParticipando;
         

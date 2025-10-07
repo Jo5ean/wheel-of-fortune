@@ -68,7 +68,7 @@ class PrizeSystem {
                     description: "Globos UCASAL personalizados"
                 },
                 stickers: {
-                    name: "Sticker UCASAL", stock: 648, initialStock: 648,
+                    name: "Sticker UCASAL", stock: 970, initialStock: 970,
                     baseProbability: 0.40, color: "#f39c12", icon: "🌟",
                     description: "Stickers UCASAL exclusivos"
                 },
@@ -131,22 +131,29 @@ class PrizeSystem {
         const prizes = this.inventory.prizes;
         const probabilities = {};
         
-        // Separar premios con stock de "Sigue Participando"
+        // Separar premios físicos de "Sigue Participando"
+        const physicalPrizes = {};
         const availablePrizes = {};
         
         for (const [key, prize] of Object.entries(prizes)) {
             if (key === 'sigue_participando') {
                 continue; // Lo manejamos por separado
-            } else if (prize.stock > 0) {
-                availablePrizes[key] = prize;
+            } else {
+                physicalPrizes[key] = prize;
+                if (prize.stock > 0) {
+                    availablePrizes[key] = prize;
+                }
             }
         }
         
-        // Calcular stock total disponible
+        // Calcular stock total disponible y total inicial
         const totalStock = Object.values(availablePrizes)
             .reduce((sum, prize) => sum + prize.stock, 0);
+        const totalInitialStock = Object.values(physicalPrizes)
+            .reduce((sum, prize) => sum + (prize.initialStock || 0), 0);
             
         console.log('📊 Stock total disponible:', totalStock);
+        console.log('📊 Stock inicial total:', totalInitialStock);
         
         // Si no hay stock, solo "Sigue Participando"
         if (totalStock === 0) {
@@ -158,13 +165,12 @@ class PrizeSystem {
         // Probabilidad base para "Sigue Participando" (5%)
         let sigueParticiparProbability = 0.05;
         
-        // Ajustar según escasez general
-        const totalInitialStock = Object.values(availablePrizes)
-            .reduce((sum, prize) => sum + prize.initialStock, 0);
-        const stockDepletion = 1 - (totalStock / totalInitialStock);
-        
-        // Más escasez = más probabilidad de "Sigue Participando" (hasta 25%)
-        sigueParticiparProbability = Math.min(0.25, 0.05 + (stockDepletion * 0.20));
+        // Ajustar según escasez general (evitar división por cero)
+        if (totalInitialStock > 0) {
+            const stockDepletion = 1 - (totalStock / totalInitialStock);
+            // Más escasez = más probabilidad de "Sigue Participando" (hasta 25%)
+            sigueParticiparProbability = Math.min(0.25, 0.05 + (stockDepletion * 0.20));
+        }
         
         // Probabilidad restante se distribuye por stock
         const prizeProbabilityPool = 1 - sigueParticiparProbability;
@@ -175,16 +181,18 @@ class PrizeSystem {
             let baseProb = (prize.stock / totalStock) * prizeProbabilityPool;
             
             // Factor de equilibrio para premios muy abundantes vs escasos
-            const stockRatio = prize.stock / prize.initialStock;
             let balanceFactor = 1;
-            
-            // Si un premio tiene >80% stock, reducir un poco para dar chance a otros
-            if (stockRatio > 0.8) {
-                balanceFactor = 0.85;
-            }
-            // Si está muy escaso (<20% stock), aumentar chance
-            else if (stockRatio < 0.2) {
-                balanceFactor = 1.4;
+            if (prize.initialStock > 0) {
+                const stockRatio = prize.stock / prize.initialStock;
+                
+                // Si un premio tiene >80% stock, reducir un poco para dar chance a otros
+                if (stockRatio > 0.8) {
+                    balanceFactor = 0.85;
+                }
+                // Si está muy escaso (<20% stock), aumentar chance
+                else if (stockRatio < 0.2) {
+                    balanceFactor = 1.4;
+                }
             }
             
             let finalProb = baseProb * balanceFactor;
@@ -195,7 +203,7 @@ class PrizeSystem {
                 console.log(`🔄 Reduciendo probabilidad de ${key} (último ganador)`);
             }
             
-            // Límites
+            // Límites de seguridad
             finalProb = Math.max(0.01, Math.min(0.75, finalProb));
             probabilities[key] = finalProb;
         }
@@ -203,10 +211,23 @@ class PrizeSystem {
         // Asignar "Sigue Participando"
         probabilities['sigue_participando'] = sigueParticiparProbability;
         
-        // Normalizar para que sume 1
+        // Normalizar para que sume exactamente 1 (evitar errores de redondeo)
         const totalProb = Object.values(probabilities).reduce((a, b) => a + b, 0);
-        for (const key in probabilities) {
-            probabilities[key] = probabilities[key] / totalProb;
+        if (totalProb > 0) {
+            for (const key in probabilities) {
+                probabilities[key] = probabilities[key] / totalProb;
+            }
+        } else {
+            // Fallback de seguridad
+            probabilities['sigue_participando'] = 1.0;
+        }
+        
+        // Validar que las probabilidades son números válidos
+        for (const [key, prob] of Object.entries(probabilities)) {
+            if (isNaN(prob) || prob < 0) {
+                console.error(`❌ Probabilidad inválida para ${key}: ${prob}`);
+                probabilities[key] = 0;
+            }
         }
         
         // Log para debugging
@@ -349,11 +370,17 @@ class PrizeSystem {
         
         // Información de inventario (para mostrar en admin)
         for (const [key, prize] of Object.entries(this.inventory.prizes)) {
+            let percentage = '0%';
+            if (prize.initialStock > 0) {
+                percentage = ((prize.stock / prize.initialStock) * 100).toFixed(1) + '%';
+            } else if (prize.stock === -1) {
+                percentage = '∞'; // Para "Sigue Participando"
+            }
+            
             stats.availablePrizes[key] = {
                 stock: prize.stock,
                 given: this.inventory.statistics.prizesWon[key] || 0,  // Usar estadísticas reales
-                percentage: prize.stock > 0 ? 
-                    ((prize.stock / prize.initialStock) * 100).toFixed(1) + '%' : '0%'
+                percentage: percentage
             };
         }
         
