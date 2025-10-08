@@ -17,13 +17,15 @@ class PrizeSystem {
             if (savedData) {
                 const savedInventory = JSON.parse(savedData);
                 
-                // Verificar si el inventario tiene la estructura nueva (5 premios)
-                const expectedPrizes = ['lapices', 'globos', 'stickers', 'vasos', 'sigue_participando'];
+                // Verificar si el inventario tiene la estructura nueva (6 premios)
+                const expectedPrizes = ['gorra', 'botellas', 'mate', 'stickers', 'vasos', 'sigue_participando'];
                 const currentPrizes = Object.keys(savedInventory.prizes || {});
                 const hasNewStructure = expectedPrizes.every(prize => currentPrizes.includes(prize));
                 
-                if (hasNewStructure && currentPrizes.length === 5) {
+                if (hasNewStructure && currentPrizes.length === 6) {
                     this.inventory = savedInventory;
+                    // Limpiar wins diarios si cambió el día
+                    this.cleanupDailyWins();
                     console.log('📦 Inventario cargado desde localStorage (estructura actualizada)');
                 } else {
                     console.log('🔄 Estructura de inventario obsoleta, cargando desde archivo...');
@@ -46,6 +48,12 @@ class PrizeSystem {
             // Verificar integridad del inventario
             this.validateInventory();
             
+            // Inicializar dailyWins si no existe
+            if (!this.inventory.statistics.dailyWins) {
+                this.inventory.statistics.dailyWins = {};
+                this.saveInventory();
+            }
+            
         } catch (error) {
             console.error('❌ Error cargando inventario:', error);
             // Crear inventario por defecto
@@ -57,45 +65,55 @@ class PrizeSystem {
     createDefaultInventory() {
         this.inventory = {
             prizes: {
-                lapices: {
-                    name: "Lápiz UCASAL", stock: 100, initialStock: 100,
-                    baseProbability: 0.35, color: "#e74c3c", icon: "✏️",
-                    description: "Lápices UCASAL exclusivos"
+                gorra: {
+                    name: "Gorra UCASAL", stock: 1, initialStock: 1,
+                    baseProbability: 0.02, color: "#e74c3c", icon: "🧢",
+                    description: "Gorra UCASAL exclusiva",
+                    dailyLimit: 1, exclusiveGroup: "premium"
                 },
-                globos: {
-                    name: "Globo UCASAL", stock: 26, initialStock: 26,
-                    baseProbability: 0.15, color: "#9b59b6", icon: "🎈",
-                    description: "Globos UCASAL personalizados"
+                botellas: {
+                    name: "Botella UCASAL", stock: 2, initialStock: 2,
+                    baseProbability: 0.03, color: "#3498db", icon: "💧",
+                    description: "Botella para agua transparente UCASAL",
+                    dailyLimit: 1
+                },
+                mate: {
+                    name: "Mate Listo UCASAL", stock: 1, initialStock: 1,
+                    baseProbability: 0.02, color: "#27ae60", icon: "🧉",
+                    description: "Mate listo UCASAL",
+                    dailyLimit: 1, exclusiveGroup: "premium"
                 },
                 stickers: {
-                    name: "Sticker UCASAL", stock: 970, initialStock: 970,
+                    name: "Sticker para Termo", stock: 150, initialStock: 150,
                     baseProbability: 0.40, color: "#f39c12", icon: "🌟",
-                    description: "Stickers UCASAL exclusivos"
+                    description: "Stickers para termo UCASAL"
                 },
                 vasos: {
-                    name: "Vaso UCASAL", stock: 10, initialStock: 10,
-                    baseProbability: 0.05, color: "#3498db", icon: "🥤",
-                    description: "Vasos UCASAL térmicos"
+                    name: "Vaso Térmico UCASAL", stock: 20, initialStock: 20,
+                    baseProbability: 0.15, color: "#9b59b6", icon: "🥤",
+                    description: "Vasos térmicos UCASAL"
                 },
                 sigue_participando: {
                     name: "Sigue Participando", stock: -1, initialStock: -1,
-                    baseProbability: 0.05, color: "#95a5a6", icon: "🔄",
+                    baseProbability: 0.38, color: "#95a5a6", icon: "🔄",
                     description: "¡Inténtalo de nuevo!"
                 }
             },
             settings: {
-                stockInfluenceFactor: 0.3,
-                minProbability: 0.02,
-                maxProbability: 0.60,
-                lastWinInfluence: 0.15,
-                saveToLocalStorage: true
+                stockInfluenceFactor: 0.2,
+                minProbability: 0.01,
+                maxProbability: 0.70,
+                lastWinInfluence: 0.5,
+                saveToLocalStorage: true,
+                useDailyLimits: true
             },
             statistics: {
                 totalSpins: 0,
                 prizesWon: {
-                    lapices: 0, globos: 0, stickers: 0, vasos: 0, sigue_participando: 0
+                    gorra: 0, botellas: 0, mate: 0, stickers: 0, vasos: 0, sigue_participando: 0
                 },
-                lastUpdate: null
+                lastUpdate: null,
+                dailyWins: {}
             }
         };
         this.saveInventory();
@@ -113,6 +131,72 @@ class PrizeSystem {
                 console.warn(`⚠️ Premio ${key} tiene propiedades faltantes`);
             }
         }
+    }
+
+    // Limpiar wins diarios si cambió el día
+    cleanupDailyWins() {
+        const today = new Date().toISOString().split('T')[0];
+        const dailyWins = this.inventory.statistics.dailyWins || {};
+        
+        // Eliminar registros de días anteriores
+        for (const date in dailyWins) {
+            if (date !== today) {
+                delete dailyWins[date];
+            }
+        }
+        
+        this.inventory.statistics.dailyWins = dailyWins;
+    }
+
+    // Obtener fecha actual (YYYY-MM-DD)
+    getTodayDate() {
+        return new Date().toISOString().split('T')[0];
+    }
+
+    // Verificar si un premio alcanzó su límite diario
+    hasReachedDailyLimit(prizeKey) {
+        const prize = this.inventory.prizes[prizeKey];
+        if (!prize.dailyLimit) return false;
+        
+        const today = this.getTodayDate();
+        const dailyWins = this.inventory.statistics.dailyWins[today] || {};
+        const todayWins = dailyWins[prizeKey] || 0;
+        
+        return todayWins >= prize.dailyLimit;
+    }
+
+    // Verificar si un grupo exclusivo ya fue ganado hoy
+    hasExclusiveGroupWonToday(exclusiveGroup) {
+        if (!exclusiveGroup) return false;
+        
+        const today = this.getTodayDate();
+        const dailyWins = this.inventory.statistics.dailyWins[today] || {};
+        
+        // Buscar si algún premio del mismo grupo exclusivo ya fue ganado
+        for (const [key, prize] of Object.entries(this.inventory.prizes)) {
+            if (prize.exclusiveGroup === exclusiveGroup && dailyWins[key] > 0) {
+                console.log(`🚫 Grupo exclusivo "${exclusiveGroup}" ya ganado hoy (${key})`);
+                return true;
+            }
+        }
+        
+        return false;
+    }
+
+    // Registrar win diario
+    registerDailyWin(prizeKey) {
+        const today = this.getTodayDate();
+        
+        if (!this.inventory.statistics.dailyWins[today]) {
+            this.inventory.statistics.dailyWins[today] = {};
+        }
+        
+        if (!this.inventory.statistics.dailyWins[today][prizeKey]) {
+            this.inventory.statistics.dailyWins[today][prizeKey] = 0;
+        }
+        
+        this.inventory.statistics.dailyWins[today][prizeKey]++;
+        console.log(`📅 Registrado win diario: ${prizeKey} (${this.inventory.statistics.dailyWins[today][prizeKey]}/${this.inventory.prizes[prizeKey].dailyLimit || '∞'})`);
     }
 
     // Guardar inventario en localStorage
@@ -140,8 +224,18 @@ class PrizeSystem {
                 continue; // Lo manejamos por separado
             } else {
                 physicalPrizes[key] = prize;
-                if (prize.stock > 0) {
+                
+                // Verificar disponibilidad: stock > 0 Y no alcanzó límite diario Y grupo exclusivo no ganado
+                const hasStock = prize.stock > 0;
+                const reachedLimit = this.hasReachedDailyLimit(key);
+                const exclusiveBlocked = this.hasExclusiveGroupWonToday(prize.exclusiveGroup);
+                
+                if (hasStock && !reachedLimit && !exclusiveBlocked) {
                     availablePrizes[key] = prize;
+                } else if (reachedLimit) {
+                    console.log(`⏰ ${key} alcanzó límite diario`);
+                } else if (exclusiveBlocked) {
+                    console.log(`🚫 ${key} bloqueado por grupo exclusivo`);
                 }
             }
         }
@@ -156,46 +250,29 @@ class PrizeSystem {
         console.log('📊 Stock inicial total:', totalInitialStock);
         
         // Si no hay stock, solo "Sigue Participando"
-        if (totalStock === 0) {
+        if (totalStock === 0 || Object.keys(availablePrizes).length === 0) {
             probabilities['sigue_participando'] = 1.0;
-            console.log('⚠️ Sin stock disponible - Solo "Sigue Participando"');
+            console.log('⚠️ Sin premios disponibles - Solo "Sigue Participando"');
             return probabilities;
         }
         
-        // Probabilidad base para "Sigue Participando" (5%)
-        let sigueParticiparProbability = 0.05;
+        // Usar baseProbability del JSON para "Sigue Participando"
+        let sigueParticiparProbability = prizes['sigue_participando'].baseProbability || 0.38;
         
-        // Ajustar según escasez general (evitar división por cero)
-        if (totalInitialStock > 0) {
-            const stockDepletion = 1 - (totalStock / totalInitialStock);
-            // Más escasez = más probabilidad de "Sigue Participando" (hasta 25%)
-            sigueParticiparProbability = Math.min(0.25, 0.05 + (stockDepletion * 0.20));
-        }
-        
-        // Probabilidad restante se distribuye por stock
+        // Probabilidad restante se distribuye usando baseProbability del JSON
         const prizeProbabilityPool = 1 - sigueParticiparProbability;
         
-        // Distribuir probabilidades por stock disponible
+        // Calcular suma de baseProbability de premios disponibles
+        let totalBaseProbability = 0;
+        for (const prize of Object.values(availablePrizes)) {
+            totalBaseProbability += (prize.baseProbability || 0.1);
+        }
+        
+        // Distribuir probabilidades usando baseProbability del JSON
         for (const [key, prize] of Object.entries(availablePrizes)) {
-            // Probabilidad proporcional al stock
-            let baseProb = (prize.stock / totalStock) * prizeProbabilityPool;
-            
-            // Factor de equilibrio para premios muy abundantes vs escasos
-            let balanceFactor = 1;
-            if (prize.initialStock > 0) {
-                const stockRatio = prize.stock / prize.initialStock;
-                
-                // Si un premio tiene >80% stock, reducir un poco para dar chance a otros
-                if (stockRatio > 0.8) {
-                    balanceFactor = 0.85;
-                }
-                // Si está muy escaso (<20% stock), aumentar chance
-                else if (stockRatio < 0.2) {
-                    balanceFactor = 1.4;
-                }
-            }
-            
-            let finalProb = baseProb * balanceFactor;
+            // Usar baseProbability del JSON, normalizado al pool disponible
+            const baseProb = (prize.baseProbability || 0.1);
+            let finalProb = (baseProb / totalBaseProbability) * prizeProbabilityPool;
             
             // Evitar repeticiones inmediatas
             if (this.lastWinner === key) {
@@ -269,6 +346,11 @@ class PrizeSystem {
         this.inventory.statistics.totalSpins++;
         this.inventory.statistics.prizesWon[selectedPrize]++;
         
+        // Registrar win diario
+        if (selectedPrize !== 'sigue_participando') {
+            this.registerDailyWin(selectedPrize);
+        }
+        
         // Decrementar stock si es un premio físico
         if (prize.stock > 0) {
             prize.stock--;
@@ -301,6 +383,11 @@ class PrizeSystem {
         this.inventory.statistics.totalSpins++;
         this.inventory.statistics.prizesWon[selectedPrize]++;
         
+        // Registrar win diario
+        if (selectedPrize !== 'sigue_participando') {
+            this.registerDailyWin(selectedPrize);
+        }
+        
         // Decrementar stock si es un premio físico
         if (prize.stock > 0) {
             this.inventory.prizes[selectedPrize].stock--;
@@ -318,21 +405,26 @@ class PrizeSystem {
 
     // Obtener sectores para la rueda
     getWheelSectors() {
-        const sectors = [];
+        const availablePrizes = [];
         
+        // Recopilar premios disponibles
         for (const [key, prize] of Object.entries(this.inventory.prizes)) {
             // Solo incluir premios con stock disponible (> 0) o ilimitados (-1)
             if (prize.stock !== 0) {
-                sectors.push({
+                availablePrizes.push({
                     id: key,
                     color: prize.color,
                     label: prize.name,
                     icon: prize.icon,
                     value: prize,
-                    stockInfo: prize.stock > 0 ? `(${prize.stock})` : ''
+                    stockInfo: prize.stock > 0 ? `(${prize.stock})` : '',
+                    isPremium: prize.exclusiveGroup === 'premium'
                 });
             }
         }
+        
+        // Ordenar para que premios premium estén en lados opuestos
+        const sectors = this.arrangePremiumPrizesOpposite(availablePrizes);
         
         // Si no hay premios físicos disponibles, asegurar que al menos "Sigue Participando" esté disponible
         if (sectors.length === 0) {
@@ -344,13 +436,57 @@ class PrizeSystem {
                 label: sigueParticipando.name,
                 icon: sigueParticipando.icon,
                 value: sigueParticipando,
-                stockInfo: ''
+                stockInfo: '',
+                isPremium: false
             });
         }
         
         console.log(`🎯 Sectores de rueda disponibles: ${sectors.map(s => s.label).join(', ')}`);
+        console.log(`👑 Premios premium: ${sectors.filter(s => s.isPremium).map(s => s.label).join(', ')}`);
         
         return sectors;
+    }
+
+    // Organizar premios para que los premium estén en lados opuestos
+    arrangePremiumPrizesOpposite(prizes) {
+        const premiumPrizes = prizes.filter(p => p.isPremium);
+        const regularPrizes = prizes.filter(p => !p.isPremium);
+        
+        // Si no hay premios premium o solo hay uno, retornar orden normal
+        if (premiumPrizes.length <= 1) {
+            return prizes;
+        }
+        
+        // Calcular posiciones para distribuir premios premium equidistantemente
+        const totalPrizes = prizes.length;
+        const sectors = new Array(totalPrizes);
+        
+        // Distribuir premios premium en posiciones opuestas
+        if (premiumPrizes.length === 2) {
+            // Con 2 premios premium, ponerlos en posiciones opuestas
+            const halfWay = Math.floor(totalPrizes / 2);
+            sectors[0] = premiumPrizes[0];  // Gorra en posición 0
+            sectors[halfWay] = premiumPrizes[1];  // Mate en posición opuesta
+            
+            console.log(`👑 Premios premium distribuidos: ${premiumPrizes[0].label} en pos 0, ${premiumPrizes[1].label} en pos ${halfWay}`);
+        } else {
+            // Con más de 2, distribuir equidistantemente
+            const spacing = Math.floor(totalPrizes / premiumPrizes.length);
+            premiumPrizes.forEach((prize, index) => {
+                sectors[index * spacing] = prize;
+            });
+        }
+        
+        // Llenar espacios vacíos con premios regulares
+        let regularIndex = 0;
+        for (let i = 0; i < totalPrizes; i++) {
+            if (!sectors[i] && regularIndex < regularPrizes.length) {
+                sectors[i] = regularPrizes[regularIndex];
+                regularIndex++;
+            }
+        }
+        
+        return sectors.filter(s => s !== undefined);
     }
 
     // Obtener estadísticas del sistema
@@ -397,8 +533,9 @@ class PrizeSystem {
         
         this.inventory.statistics.totalSpins = 0;
         this.inventory.statistics.prizesWon = {
-            lapices: 0, globos: 0, stickers: 0, vasos: 0, sigue_participando: 0
+            gorra: 0, botellas: 0, mate: 0, stickers: 0, vasos: 0, sigue_participando: 0
         };
+        this.inventory.statistics.dailyWins = {};
         
         this.lastWinner = null;
         this.consecutiveWins.clear();

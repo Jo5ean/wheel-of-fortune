@@ -343,20 +343,8 @@ function updateAdminUI() {
 function checkInventoryAlerts() {
     if (!window.prizeSystem || !window.prizeSystem.inventory) return;
     
-    const lowStockItems = [];
-    
-    for (const [key, prize] of Object.entries(window.prizeSystem.inventory.prizes)) {
-        // Solo alertar por stock bajo (no por stock agotado)
-        if (prize.stock > 0 && prize.stock <= 2 && prize.initialStock > 0) {
-            lowStockItems.push(`${prize.name} (${prize.stock})`);
-        }
-    }
-    
-    // Solo mostrar alertas de stock bajo
-    if (lowStockItems.length > 0) {
-        console.warn('⚠️ STOCK BAJO:', lowStockItems.join(', '));
-        showAlert(`Stock bajo: ${lowStockItems.join(', ')}`, 'warning');
-    }
+    // Alertas de stock bajo deshabilitadas
+    // Los administradores pueden ver el stock en el panel de admin
 }
 
 // Función para mostrar alertas visuales

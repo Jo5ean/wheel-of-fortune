@@ -44,6 +44,7 @@ function waitForPrizeSystem() {
 function drawSector(sector, i) {
     const arc = TAU / sectors.length;
     const sectorAngle = arc * i;
+    const isPremium = sector.isPremium || false;
     
     ctx.save();
     
@@ -55,15 +56,52 @@ function drawSector(sector, i) {
     ctx.lineTo(rad, rad);
     ctx.fill();
     
-    // BORDE DEL SECTOR
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 3;
-    ctx.stroke();
+    // BORDE DEL SECTOR - Dorado con sombra elevada para premios premium
+    if (isPremium) {
+        // Sombra exterior OSCURA para efecto de elevación
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
+        ctx.shadowBlur = 25;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 8;
+        
+        // Borde dorado grueso
+        ctx.strokeStyle = '#FFD700';
+        ctx.lineWidth = 7;
+        ctx.stroke();
+        
+        // Resetear sombra para el borde interior
+        ctx.shadowColor = 'transparent';
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+        
+        // Borde interior dorado claro para efecto de brillo
+        ctx.beginPath();
+        ctx.moveTo(rad, rad);
+        ctx.arc(rad, rad, rad - 4, sectorAngle, sectorAngle + arc);
+        ctx.lineTo(rad, rad);
+        ctx.strokeStyle = '#FFF4A3'; // Dorado claro
+        ctx.lineWidth = 3;
+        ctx.stroke();
+    } else {
+        // Borde blanco normal para premios regulares
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+    }
     
     // SOLO ICONO
     ctx.translate(rad, rad);
     ctx.rotate(sectorAngle + arc / 2);
     ctx.textAlign = 'center';
+    
+    // Efecto de sombra dorada INTENSA para el icono en premios premium
+    if (isPremium) {
+        ctx.shadowColor = '#FFD700';
+        ctx.shadowBlur = 30;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 0;
+    }
+    
     ctx.fillStyle = '#fff';
     
     // Dibujar solo el icono centrado y más grande

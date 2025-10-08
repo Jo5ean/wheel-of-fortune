@@ -1,46 +1,60 @@
 {
   "prizes": {
-    "lapices": {
-      "name": "Lápiz UCASAL",
-      "stock": 100,
-      "initialStock": 100,
-      "baseProbability": 0.35,
+    "gorra": {
+      "name": "Gorra UCASAL",
+      "stock": 1,
+      "initialStock": 1,
+      "baseProbability": 0.02,
       "color": "#e74c3c",
-      "icon": "✏️",
-      "description": "Lápices UCASAL exclusivos"
+      "icon": "🧢",
+      "description": "Gorra UCASAL exclusiva",
+      "dailyLimit": 1,
+      "exclusiveGroup": "premium"
     },
-    "globos": {
-      "name": "Globo UCASAL",
-      "stock": 26,
-      "initialStock": 26,
-      "baseProbability": 0.15,
-      "color": "#9b59b6",
-      "icon": "🎈",
-      "description": "Globos UCASAL personalizados"
+    "botellas": {
+      "name": "Botella UCASAL",
+      "stock": 2,
+      "initialStock": 2,
+      "baseProbability": 0.03,
+      "color": "#3498db",
+      "icon": "💧",
+      "description": "Botella para agua transparente UCASAL",
+      "dailyLimit": 1
+    },
+    "mate": {
+      "name": "Mate Listo UCASAL",
+      "stock": 1,
+      "initialStock": 1,
+      "baseProbability": 0.02,
+      "color": "#27ae60",
+      "icon": "🧉",
+      "description": "Mate listo UCASAL",
+      "dailyLimit": 1,
+      "exclusiveGroup": "premium"
     },
     "stickers": {
-      "name": "Sticker UCASAL",
-      "stock": 970,
-      "initialStock": 970,
+      "name": "Sticker para Termo",
+      "stock": 150,
+      "initialStock": 150,
       "baseProbability": 0.40,
       "color": "#f39c12",
       "icon": "🌟",
-      "description": "Stickers UCASAL exclusivos"
+      "description": "Stickers para termo UCASAL"
     },
     "vasos": {
-      "name": "Vaso UCASAL",
-      "stock": 10,
-      "initialStock": 10,
-      "baseProbability": 0.05,
-      "color": "#3498db",
+      "name": "Vaso Térmico UCASAL",
+      "stock": 20,
+      "initialStock": 20,
+      "baseProbability": 0.15,
+      "color": "#9b59b6",
       "icon": "🥤",
-      "description": "Vasos UCASAL térmicos"
+      "description": "Vasos térmicos UCASAL"
     },
     "sigue_participando": {
       "name": "Sigue Participando",
       "stock": -1,
       "initialStock": -1,
-      "baseProbability": 0.05,
+      "baseProbability": 0.38,
       "color": "#95a5a6",
       "icon": "🔄",
       "description": "¡Inténtalo de nuevo!"
@@ -51,17 +65,20 @@
     "minProbability": 0.01,
     "maxProbability": 0.70,
     "lastWinInfluence": 0.5,
-    "saveToLocalStorage": true
+    "saveToLocalStorage": true,
+    "useDailyLimits": true
   },
   "statistics": {
     "totalSpins": 0,
     "prizesWon": {
-      "lapices": 0,
-      "globos": 0,
+      "gorra": 0,
+      "botellas": 0,
+      "mate": 0,
       "stickers": 0,
       "vasos": 0,
       "sigue_participando": 0
     },
-    "lastUpdate": null
+    "lastUpdate": null,
+    "dailyWins": {}
   }
 }
