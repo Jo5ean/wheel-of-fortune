@@ -17,12 +17,12 @@ class PrizeSystem {
             if (savedData) {
                 const savedInventory = JSON.parse(savedData);
                 
-                // Verificar si el inventario tiene la estructura nueva (5 premios)
-                const expectedPrizes = ['lapices', 'globos', 'stickers', 'vasos', 'sigue_participando'];
+                // Verificar si el inventario tiene la estructura nueva (4 premios)
+                const expectedPrizes = ['llaveros', 'vasos', 'lapiceras', 'sigue_participando'];
                 const currentPrizes = Object.keys(savedInventory.prizes || {});
                 const hasNewStructure = expectedPrizes.every(prize => currentPrizes.includes(prize));
                 
-                if (hasNewStructure && currentPrizes.length === 5) {
+                if (hasNewStructure && currentPrizes.length === 4) {
                     this.inventory = savedInventory;
                     console.log('📦 Inventario cargado desde localStorage (estructura actualizada)');
                 } else {
@@ -57,29 +57,24 @@ class PrizeSystem {
     createDefaultInventory() {
         this.inventory = {
             prizes: {
-                lapices: {
-                    name: "Lápiz UCASAL", stock: 100, initialStock: 100,
-                    baseProbability: 0.35, color: "#e74c3c", icon: "✏️",
-                    description: "Lápices UCASAL exclusivos"
-                },
-                globos: {
-                    name: "Globo UCASAL", stock: 26, initialStock: 26,
-                    baseProbability: 0.15, color: "#9b59b6", icon: "🎈",
-                    description: "Globos UCASAL personalizados"
-                },
-                stickers: {
-                    name: "Sticker UCASAL", stock: 648, initialStock: 648,
-                    baseProbability: 0.40, color: "#f39c12", icon: "🌟",
-                    description: "Stickers UCASAL exclusivos"
+                llaveros: {
+                    name: "Llavero UCASAL", stock: 4, initialStock: 4,
+                    baseProbability: 0.30, color: "#e74c3c", icon: "🔑",
+                    description: "Llaveros UCASAL exclusivos"
                 },
                 vasos: {
-                    name: "Vaso UCASAL", stock: 10, initialStock: 10,
-                    baseProbability: 0.05, color: "#3498db", icon: "🥤",
+                    name: "Vaso UCASAL", stock: 4, initialStock: 4,
+                    baseProbability: 0.30, color: "#3498db", icon: "🥤",
                     description: "Vasos UCASAL térmicos"
+                },
+                lapiceras: {
+                    name: "Lapicera UCASAL", stock: 4, initialStock: 4,
+                    baseProbability: 0.30, color: "#9b59b6", icon: "🖊️",
+                    description: "Lapiceras UCASAL de calidad"
                 },
                 sigue_participando: {
                     name: "Sigue Participando", stock: -1, initialStock: -1,
-                    baseProbability: 0.05, color: "#95a5a6", icon: "🔄",
+                    baseProbability: 0.10, color: "#95a5a6", icon: "🔄",
                     description: "¡Inténtalo de nuevo!"
                 }
             },
@@ -93,7 +88,7 @@ class PrizeSystem {
             statistics: {
                 totalSpins: 0,
                 prizesWon: {
-                    lapices: 0, globos: 0, stickers: 0, vasos: 0, sigue_participando: 0
+                    llaveros: 0, vasos: 0, lapiceras: 0, sigue_participando: 0
                 },
                 lastUpdate: null
             }
@@ -155,49 +150,35 @@ class PrizeSystem {
             return probabilities;
         }
         
-        // Probabilidad base para "Sigue Participando" (5%)
-        let sigueParticiparProbability = 0.05;
+        // SISTEMA CONFIGURABLE: Probabilidades según configuración
+        let sigueParticiparProbability = 0.70; // 70% base para "Sigue Participando" (escenario de prueba)
         
-        // Ajustar según escasez general
+        // Ajustar según stock restante - cuando queda menos stock, más "Sigue Participando"
         const totalInitialStock = Object.values(availablePrizes)
             .reduce((sum, prize) => sum + prize.initialStock, 0);
         const stockDepletion = 1 - (totalStock / totalInitialStock);
         
-        // Más escasez = más probabilidad de "Sigue Participando" (hasta 25%)
-        sigueParticiparProbability = Math.min(0.25, 0.05 + (stockDepletion * 0.20));
+        // A medida que se agotan los premios, aumentar "Sigue Participando" hasta 80%
+        sigueParticiparProbability = Math.min(0.80, 0.70 + (stockDepletion * 0.10));
         
         // Probabilidad restante se distribuye por stock
         const prizeProbabilityPool = 1 - sigueParticiparProbability;
         
-        // Distribuir probabilidades por stock disponible
+        // Distribuir probabilidades EQUITATIVAMENTE entre premios físicos disponibles
+        // Con stocks iguales, cada premio debe tener la misma probabilidad
         for (const [key, prize] of Object.entries(availablePrizes)) {
-            // Probabilidad proporcional al stock
-            let baseProb = (prize.stock / totalStock) * prizeProbabilityPool;
+            // Probabilidad igual para todos los premios físicos disponibles
+            let baseProb = prizeProbabilityPool / Object.keys(availablePrizes).length;
             
-            // Factor de equilibrio para premios muy abundantes vs escasos
-            const stockRatio = prize.stock / prize.initialStock;
-            let balanceFactor = 1;
-            
-            // Si un premio tiene >80% stock, reducir un poco para dar chance a otros
-            if (stockRatio > 0.8) {
-                balanceFactor = 0.85;
-            }
-            // Si está muy escaso (<20% stock), aumentar chance
-            else if (stockRatio < 0.2) {
-                balanceFactor = 1.4;
-            }
-            
-            let finalProb = baseProb * balanceFactor;
-            
-            // Evitar repeticiones inmediatas
+            // Evitar repeticiones inmediatas (solo reducir ligeramente)
             if (this.lastWinner === key) {
-                finalProb *= 0.6; // Reducir 40% si fue el último
+                baseProb *= 0.8; // Reducir 20% si fue el último
                 console.log(`🔄 Reduciendo probabilidad de ${key} (último ganador)`);
             }
             
-            // Límites
-            finalProb = Math.max(0.01, Math.min(0.75, finalProb));
-            probabilities[key] = finalProb;
+            // Límites mínimos y máximos para permitir mayor probabilidad de premios físicos
+            baseProb = Math.max(0.01, Math.min(0.25, baseProb));
+            probabilities[key] = baseProb;
         }
         
         // Asignar "Sigue Participando"
@@ -370,12 +351,17 @@ class PrizeSystem {
         
         this.inventory.statistics.totalSpins = 0;
         this.inventory.statistics.prizesWon = {
-            lapices: 0, globos: 0, stickers: 0, vasos: 0, sigue_participando: 0
+            llaveros: 0, vasos: 0, lapiceras: 0, sigue_participando: 0
         };
         
         this.lastWinner = null;
         this.consecutiveWins.clear();
         this.saveInventory();
+        
+        // Actualizar la rueda visual después del reset
+        if (window.wheelOfFortune && window.wheelOfFortune.updateSectors) {
+            window.wheelOfFortune.updateSectors();
+        }
         
         console.log('🔄 Inventario reiniciado a valores iniciales');
     }
@@ -385,6 +371,12 @@ class PrizeSystem {
         if (this.inventory.prizes[prizeKey]) {
             this.inventory.prizes[prizeKey].stock = newStock;
             this.saveInventory();
+            
+            // Actualizar la rueda visual después del ajuste
+            if (window.wheelOfFortune && window.wheelOfFortune.updateSectors) {
+                window.wheelOfFortune.updateSectors();
+            }
+            
             console.log(`📝 Stock de ${prizeKey} ajustado a ${newStock}`);
             return true;
         }
@@ -434,6 +426,121 @@ class PrizeSystem {
             console.error('❌ Error recargando inventario:', error);
             return false;
         }
+    }
+
+    // Función de simulación para validar el sistema (50 tiros máximo)
+    simulateSpins(maxSpins = 50) {
+        console.log('🎯 Iniciando simulación de', maxSpins, 'tiros...');
+        
+        const results = {
+            spins: 0,
+            prizes: { llaveros: 0, vasos: 0, lapiceras: 0, sigue_participando: 0 },
+            physicalPrizes: 0,
+            completed: false
+        };
+        
+        // Resetear inventario para la simulación
+        this.resetInventory();
+        
+        for (let i = 0; i < maxSpins; i++) {
+            const result = this.selectPrize();
+            results.spins++;
+            results.prizes[result]++;
+            
+            // Aplicar el resultado si es premio físico
+            if (result !== 'sigue_participando') {
+                this.inventory.prizes[result].stock--;
+                results.physicalPrizes++;
+                
+                // Verificar si se agotaron todos los premios físicos
+                const totalStock = Object.entries(this.inventory.prizes)
+                    .filter(([key, _]) => key !== 'sigue_participando')
+                    .reduce((sum, [_, prize]) => sum + prize.stock, 0);
+                
+                if (totalStock === 0) {
+                    results.completed = true;
+                    console.log('✅ Todos los premios físicos agotados en', i + 1, 'tiros de máximo 50');
+                    break;
+                }
+            }
+        }
+        
+        console.log('📊 Resultados de simulación:');
+        console.log('   🎯 Tiros totales:', results.spins);
+        console.log('   🏆 Premios físicos:', results.physicalPrizes);
+        console.log('   🔄 Sigue Participando:', results.prizes.sigue_participando);
+        console.log('   📦 Distribución:', results.prizes);
+        console.log('   ✅ Completado:', results.completed ? 'SÍ' : 'NO');
+        
+        const efficiency = (results.physicalPrizes / results.spins * 100).toFixed(1);
+        console.log('   📈 Eficiencia:', efficiency + '% de premios físicos');
+        
+        return results;
+    }
+
+    // Simulación específica con probabilidades personalizadas
+    simulateCustomProbabilities(targetPhysicalProb = 0.30, targetSigueProb = 0.70, maxSpins = 100) {
+        console.log('🎯 Simulación con probabilidades personalizadas:');
+        console.log(`   - Premios físicos: ${(targetPhysicalProb * 100).toFixed(0)}% total`);
+        console.log(`   - Sigue Participando: ${(targetSigueProb * 100).toFixed(0)}%`);
+        
+        // Resetear inventario
+        this.resetInventory();
+        
+        const results = {
+            spins: 0,
+            prizes: { llaveros: 0, vasos: 0, lapiceras: 0, sigue_participando: 0 },
+            physicalPrizes: 0,
+            completed: false,
+            probabilityHistory: []
+        };
+        
+        for (let i = 0; i < maxSpins; i++) {
+            // Calcular probabilidades actuales
+            const currentProbs = this.calculateDynamicProbabilities();
+            results.probabilityHistory.push({
+                spin: i + 1,
+                probabilities: { ...currentProbs },
+                stocksRemaining: {
+                    llaveros: this.inventory.prizes.llaveros.stock,
+                    vasos: this.inventory.prizes.vasos.stock,
+                    lapiceras: this.inventory.prizes.lapiceras.stock
+                }
+            });
+            
+            const result = this.selectPrize();
+            results.spins++;
+            results.prizes[result]++;
+            
+            console.log(`Tiro ${i + 1}: ${result} - Probabilidades: 
+                Llaveros: ${(currentProbs.llaveros * 100 || 0).toFixed(1)}%
+                Vasos: ${(currentProbs.vasos * 100 || 0).toFixed(1)}%
+                Lapiceras: ${(currentProbs.lapiceras * 100 || 0).toFixed(1)}%
+                Sigue: ${(currentProbs.sigue_participando * 100).toFixed(1)}%`);
+            
+            if (result !== 'sigue_participando') {
+                this.inventory.prizes[result].stock--;
+                results.physicalPrizes++;
+                
+                const totalStock = Object.entries(this.inventory.prizes)
+                    .filter(([key, _]) => key !== 'sigue_participando')
+                    .reduce((sum, [_, prize]) => sum + prize.stock, 0);
+                
+                if (totalStock === 0) {
+                    results.completed = true;
+                    console.log('✅ Todos los premios físicos agotados en', i + 1, 'tiros');
+                    break;
+                }
+            }
+        }
+        
+        console.log('📊 RESULTADO FINAL:');
+        console.log('   🎯 Tiros totales:', results.spins);
+        console.log('   🏆 Premios físicos obtenidos:', results.physicalPrizes);
+        console.log('   📦 Distribución:', results.prizes);
+        console.log('   ✅ ¿Completado?:', results.completed ? 'SÍ' : 'NO');
+        
+        return results;
     }
 }
 

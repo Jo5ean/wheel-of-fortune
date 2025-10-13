@@ -85,14 +85,13 @@ function updateWheelSectors() {
 }
 
 function calculateTargetAngle(targetSectorIndex) {
-    // SOLUCIÓN CORRECTA para 5 sectores: Encontrar un ángulo que haga getIndex() = targetSectorIndex
-    // Cada sector ocupa 360°/5 = 72° del círculo
+    // SOLUCIÓN CORRECTA para 4 sectores: Encontrar un ángulo que haga getIndex() = targetSectorIndex
+    // Cada sector ocupa 360°/4 = 90° del círculo
     const validRangesForGetIndex = {
-        0: { min: 289, max: 360 },  // Lápices UCASAL: ~289°-360° (+ 0°)
-        1: { min: 217, max: 288 },  // Globos UCASAL: ~217°-288°
-        2: { min: 145, max: 216 },  // Stickers UCASAL: ~145°-216°  
-        3: { min: 73, max: 144 },   // Vasos UCASAL: ~73°-144°
-        4: { min: 1, max: 72 }      // Sigue Participando: ~1°-72°
+        0: { min: 270, max: 360 },  // Llaveros UCASAL: ~270°-360° (+ 0°)
+        1: { min: 180, max: 269 },  // Vasos UCASAL: ~180°-269°
+        2: { min: 90, max: 179 },   // Lapiceras UCASAL: ~90°-179°  
+        3: { min: 1, max: 89 }      // Sigue Participando: ~1°-89°
     };
     
     const range = validRangesForGetIndex[targetSectorIndex];
@@ -104,7 +103,7 @@ function calculateTargetAngle(targetSectorIndex) {
     // Elegir ángulo aleatorio en el rango válido para getIndex()
     let chosenAngle;
     if (targetSectorIndex === 0) {
-        // Lápices UCASAL: elegir entre 0° o 289°-360°
+        // Llaveros UCASAL: elegir entre 0° o 270°-360°
         chosenAngle = Math.random() > 0.5 ? 0 : rand(range.min, range.max);
     } else {
         chosenAngle = rand(range.min, range.max);
@@ -118,7 +117,7 @@ function calculateTargetAngle(targetSectorIndex) {
     // VERIFICACIÓN: comprobar que getIndex() devuelva lo esperado
     const finalAngle = targetAngleRad + extraRotations;
     const finalAngleNormalized = finalAngle % TAU;
-    const expectedIndex = Math.floor(5 - (finalAngleNormalized / TAU) * 5) % 5;
+    const expectedIndex = Math.floor(4 - (finalAngleNormalized / TAU) * 4) % 4;
     
     console.log(`🎯 Sector objetivo: ${targetSectorIndex}`);
     console.log(`📐 Ángulo elegido: ${chosenAngle.toFixed(1)}°`);

@@ -1,65 +1,55 @@
 {
   "prizes": {
-    "lapices": {
-      "name": "Lápiz UCASAL",
-      "stock": 100,
-      "initialStock": 100,
-      "baseProbability": 0.35,
+    "llaveros": {
+      "name": "Llavero UCASAL",
+      "stock": 4,
+      "initialStock": 4,
+      "baseProbability": 0.08,
       "color": "#e74c3c",
-      "icon": "✏️",
-      "description": "Lápices UCASAL exclusivos"
-    },
-    "globos": {
-      "name": "Globo UCASAL",
-      "stock": 26,
-      "initialStock": 26,
-      "baseProbability": 0.15,
-      "color": "#9b59b6",
-      "icon": "🎈",
-      "description": "Globos UCASAL personalizados"
-    },
-    "stickers": {
-      "name": "Sticker UCASAL",
-      "stock": 648,
-      "initialStock": 648,
-      "baseProbability": 0.40,
-      "color": "#f39c12",
-      "icon": "🌟",
-      "description": "Stickers UCASAL exclusivos"
+      "icon": "🔑",
+      "description": "Llaveros UCASAL exclusivos"
     },
     "vasos": {
       "name": "Vaso UCASAL",
-      "stock": 10,
-      "initialStock": 10,
-      "baseProbability": 0.05,
+      "stock": 4,
+      "initialStock": 4,
+      "baseProbability": 0.08,
       "color": "#3498db",
       "icon": "🥤",
       "description": "Vasos UCASAL térmicos"
+    },
+    "lapiceras": {
+      "name": "Lapicera UCASAL",
+      "stock": 4,
+      "initialStock": 4,
+      "baseProbability": 0.08,
+      "color": "#9b59b6",
+      "icon": "🖊️",
+      "description": "Lapiceras UCASAL de calidad"
     },
     "sigue_participando": {
       "name": "Sigue Participando",
       "stock": -1,
       "initialStock": -1,
-      "baseProbability": 0.05,
+      "baseProbability": 0.76,
       "color": "#95a5a6",
       "icon": "🔄",
       "description": "¡Inténtalo de nuevo!"
     }
   },
   "settings": {
-    "stockInfluenceFactor": 0.2,
-    "minProbability": 0.01,
-    "maxProbability": 0.70,
-    "lastWinInfluence": 0.5,
+    "stockInfluenceFactor": 0.05,
+    "minProbability": 0.02,
+    "maxProbability": 0.90,
+    "lastWinInfluence": 0.1,
     "saveToLocalStorage": true
   },
   "statistics": {
     "totalSpins": 0,
     "prizesWon": {
-      "lapices": 0,
-      "globos": 0,
-      "stickers": 0,
+      "llaveros": 0,
       "vasos": 0,
+      "lapiceras": 0,
       "sigue_participando": 0
     },
     "lastUpdate": null

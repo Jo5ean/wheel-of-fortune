@@ -189,18 +189,12 @@ function handlePrizeWon(event) {
     console.log(`🔢 Giros totales realizados: ${totalSpins}`);
     if (isPhysicalPrize && stockRemaining > 0) {
         console.log(`📦 Stock restante de ${prize.name}: ${stockRemaining}`);
-        if (stockRemaining <= 2) {
-            console.log(`⚠️ ADVERTENCIA: Quedan pocos ${prize.name} (solo ${stockRemaining})`);
-        }
     }
     console.log('📊===================================📊');
     console.log('');
     
     // Actualizar interfaz de administración
     updateAdminUI();
-    
-    // Verificar si necesitamos alertas especiales
-    checkInventoryAlerts();
 }
 
 // Función para crear/actualizar panel de administración
@@ -248,10 +242,8 @@ function updateAdminUI() {
         } else if (prize.stock === 0) {
             statusClass = 'out';
             statusText = '❌ Agotado';
-        } else if (prize.stock <= 2) {
-            statusClass = 'low';
-            statusText = `⚠️ ${prize.stock}`;
         } else {
+            statusClass = 'available';
             statusText = `✅ ${prize.stock}`;
         }
         
@@ -337,25 +329,6 @@ function updateAdminUI() {
     `;
 }
 
-// Función para verificar alertas de inventario
-function checkInventoryAlerts() {
-    if (!window.prizeSystem || !window.prizeSystem.inventory) return;
-    
-    const lowStockItems = [];
-    
-    for (const [key, prize] of Object.entries(window.prizeSystem.inventory.prizes)) {
-        // Solo alertar por stock bajo (no por stock agotado)
-        if (prize.stock > 0 && prize.stock <= 2 && prize.initialStock > 0) {
-            lowStockItems.push(`${prize.name} (${prize.stock})`);
-        }
-    }
-    
-    // Solo mostrar alertas de stock bajo
-    if (lowStockItems.length > 0) {
-        console.warn('⚠️ STOCK BAJO:', lowStockItems.join(', '));
-        showAlert(`Stock bajo: ${lowStockItems.join(', ')}`, 'warning');
-    }
-}
 
 // Función para mostrar alertas visuales
 function showAlert(message, type = 'info') {
