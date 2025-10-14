@@ -1,63 +1,49 @@
 {
   "prizes": {
-    "gorra": {
-      "name": "Gorra UCASAL",
+    "mochila": {
+      "name": "Mochila Roja UCASAL",
       "stock": 1,
       "initialStock": 1,
-      "baseProbability": 0.02,
+      "baseProbability": 0.01,
       "color": "#e74c3c",
-      "icon": "🧢",
-      "description": "Gorra UCASAL exclusiva",
-      "dailyLimit": 1,
-      "exclusiveGroup": "premium"
+      "icon": "🎒",
+      "description": "Mochila roja UCASAL exclusiva"
     },
-    "botellas": {
-      "name": "Botella UCASAL",
-      "stock": 2,
-      "initialStock": 2,
-      "baseProbability": 0.03,
-      "color": "#3498db",
-      "icon": "💧",
-      "description": "Botella para agua transparente UCASAL",
-      "dailyLimit": 1
-    },
-    "mate": {
-      "name": "Mate Listo UCASAL",
+    "llavero": {
+      "name": "Llavero UCASAL",
       "stock": 1,
       "initialStock": 1,
-      "baseProbability": 0.02,
+      "baseProbability": 0.01,
       "color": "#27ae60",
-      "icon": "🧉",
-      "description": "Mate listo UCASAL",
-      "dailyLimit": 1,
-      "exclusiveGroup": "premium"
-    },
-    "stickers": {
-      "name": "Sticker para Termo",
-      "stock": 150,
-      "initialStock": 150,
-      "baseProbability": 0.40,
-      "color": "#f39c12",
-      "icon": "🌟",
-      "description": "Stickers para termo UCASAL"
+      "icon": "🔑",
+      "description": "Llavero UCASAL"
     },
     "vasos": {
       "name": "Vaso Térmico UCASAL",
-      "stock": 20,
-      "initialStock": 20,
-      "baseProbability": 0.15,
+      "stock": 4,
+      "initialStock": 4,
+      "baseProbability": 0.04,
       "color": "#9b59b6",
       "icon": "🥤",
       "description": "Vasos térmicos UCASAL"
+    },
+    "lapiceras": {
+      "name": "Lapicera UCASAL",
+      "stock": 4,
+      "initialStock": 4,
+      "baseProbability": 0.04,
+      "color": "#3498db",
+      "icon": "✒️",
+      "description": "Lapicera UCASAL"
     },
     "sigue_participando": {
       "name": "Sigue Participando",
       "stock": -1,
       "initialStock": -1,
-      "baseProbability": 0.38,
+      "baseProbability": 0.90,
       "color": "#95a5a6",
-      "icon": "🔄",
-      "description": "¡Inténtalo de nuevo!"
+      "icon": "👍",
+      "description": "¡Seguí participando!"
     }
   },
   "settings": {
@@ -71,11 +57,10 @@
   "statistics": {
     "totalSpins": 0,
     "prizesWon": {
-      "gorra": 0,
-      "botellas": 0,
-      "mate": 0,
-      "stickers": 0,
+      "mochila": 0,
+      "llavero": 0,
       "vasos": 0,
+      "lapiceras": 0,
       "sigue_participando": 0
     },
     "lastUpdate": null,

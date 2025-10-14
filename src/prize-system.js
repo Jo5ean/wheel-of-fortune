@@ -17,12 +17,12 @@ class PrizeSystem {
             if (savedData) {
                 const savedInventory = JSON.parse(savedData);
                 
-                // Verificar si el inventario tiene la estructura nueva (6 premios)
-                const expectedPrizes = ['gorra', 'botellas', 'mate', 'stickers', 'vasos', 'sigue_participando'];
+                // Verificar si el inventario tiene la estructura nueva (5 premios)
+                const expectedPrizes = ['mochila', 'llavero', 'vasos', 'lapiceras', 'sigue_participando'];
                 const currentPrizes = Object.keys(savedInventory.prizes || {});
                 const hasNewStructure = expectedPrizes.every(prize => currentPrizes.includes(prize));
                 
-                if (hasNewStructure && currentPrizes.length === 6) {
+                if (hasNewStructure && currentPrizes.length === 5) {
                     this.inventory = savedInventory;
                     // Limpiar wins diarios si cambió el día
                     this.cleanupDailyWins();
@@ -65,38 +65,30 @@ class PrizeSystem {
     createDefaultInventory() {
         this.inventory = {
             prizes: {
-                gorra: {
-                    name: "Gorra UCASAL", stock: 1, initialStock: 1,
-                    baseProbability: 0.02, color: "#e74c3c", icon: "🧢",
-                    description: "Gorra UCASAL exclusiva",
-                    dailyLimit: 1, exclusiveGroup: "premium"
+                mochila: {
+                    name: "Mochila Roja UCASAL", stock: 1, initialStock: 1,
+                    baseProbability: 0.01, color: "#e74c3c", icon: "🎒",
+                    description: "Mochila roja UCASAL exclusiva"
                 },
-                botellas: {
-                    name: "Botella UCASAL", stock: 2, initialStock: 2,
-                    baseProbability: 0.03, color: "#3498db", icon: "💧",
-                    description: "Botella para agua transparente UCASAL",
-                    dailyLimit: 1
-                },
-                mate: {
-                    name: "Mate Listo UCASAL", stock: 1, initialStock: 1,
-                    baseProbability: 0.02, color: "#27ae60", icon: "🧉",
-                    description: "Mate listo UCASAL",
-                    dailyLimit: 1, exclusiveGroup: "premium"
-                },
-                stickers: {
-                    name: "Sticker para Termo", stock: 150, initialStock: 150,
-                    baseProbability: 0.40, color: "#f39c12", icon: "🌟",
-                    description: "Stickers para termo UCASAL"
+                llavero: {
+                    name: "Llavero UCASAL", stock: 1, initialStock: 1,
+                    baseProbability: 0.01, color: "#27ae60", icon: "🔑",
+                    description: "Llavero UCASAL"
                 },
                 vasos: {
-                    name: "Vaso Térmico UCASAL", stock: 20, initialStock: 20,
-                    baseProbability: 0.15, color: "#9b59b6", icon: "🥤",
+                    name: "Vaso Térmico UCASAL", stock: 4, initialStock: 4,
+                    baseProbability: 0.04, color: "#9b59b6", icon: "🥤",
                     description: "Vasos térmicos UCASAL"
+                },
+                lapiceras: {
+                    name: "Lapicera UCASAL", stock: 4, initialStock: 4,
+                    baseProbability: 0.04, color: "#3498db", icon: "✒️",
+                    description: "Lapicera UCASAL"
                 },
                 sigue_participando: {
                     name: "Sigue Participando", stock: -1, initialStock: -1,
-                    baseProbability: 0.38, color: "#95a5a6", icon: "🔄",
-                    description: "¡Inténtalo de nuevo!"
+                    baseProbability: 0.90, color: "#95a5a6", icon: "👍",
+                    description: "¡Seguí participando!"
                 }
             },
             settings: {
@@ -110,7 +102,7 @@ class PrizeSystem {
             statistics: {
                 totalSpins: 0,
                 prizesWon: {
-                    gorra: 0, botellas: 0, mate: 0, stickers: 0, vasos: 0, sigue_participando: 0
+                    mochila: 0, llavero: 0, vasos: 0, lapiceras: 0, sigue_participando: 0
                 },
                 lastUpdate: null,
                 dailyWins: {}
@@ -256,23 +248,17 @@ class PrizeSystem {
             return probabilities;
         }
         
-        // Usar baseProbability del JSON para "Sigue Participando"
-        let sigueParticiparProbability = prizes['sigue_participando'].baseProbability || 0.38;
+        // CÁLCULO DINÁMICO: Probabilidades basadas en STOCK actual
+        // Fórmula: probabilidad de cada premio = (stock del premio / stock total) * pool de premios
         
-        // Probabilidad restante se distribuye usando baseProbability del JSON
-        const prizeProbabilityPool = 1 - sigueParticiparProbability;
+        // Definir pool de premios físicos (el resto es para "Sigue Participando")
+        const prizeProbabilityPool = 0.10; // 10% para premios físicos
+        const sigueParticiparProbability = 0.90; // 90% para "Sigue Participando"
         
-        // Calcular suma de baseProbability de premios disponibles
-        let totalBaseProbability = 0;
-        for (const prize of Object.values(availablePrizes)) {
-            totalBaseProbability += (prize.baseProbability || 0.1);
-        }
-        
-        // Distribuir probabilidades usando baseProbability del JSON
+        // Distribuir el 10% entre los premios según su stock actual
         for (const [key, prize] of Object.entries(availablePrizes)) {
-            // Usar baseProbability del JSON, normalizado al pool disponible
-            const baseProb = (prize.baseProbability || 0.1);
-            let finalProb = (baseProb / totalBaseProbability) * prizeProbabilityPool;
+            // Calcular probabilidad proporcional al stock
+            let finalProb = (prize.stock / totalStock) * prizeProbabilityPool;
             
             // Evitar repeticiones inmediatas
             if (this.lastWinner === key) {
@@ -281,7 +267,7 @@ class PrizeSystem {
             }
             
             // Límites de seguridad
-            finalProb = Math.max(0.01, Math.min(0.75, finalProb));
+            finalProb = Math.max(0.001, Math.min(0.75, finalProb));
             probabilities[key] = finalProb;
         }
         
@@ -533,7 +519,7 @@ class PrizeSystem {
         
         this.inventory.statistics.totalSpins = 0;
         this.inventory.statistics.prizesWon = {
-            gorra: 0, botellas: 0, mate: 0, stickers: 0, vasos: 0, sigue_participando: 0
+            mochila: 0, llavero: 0, vasos: 0, lapiceras: 0, sigue_participando: 0
         };
         this.inventory.statistics.dailyWins = {};
         
@@ -599,6 +585,40 @@ class PrizeSystem {
             return false;
         }
     }
+
+    // 🧪 TEST RÁPIDO: Simulación simple por consola
+    quickTest(numSpins = 100) {
+        console.log(`\n🎲 Ejecutando ${numSpins} giros de prueba...\n`);
+        
+        const results = {};
+        for (const key in this.inventory.prizes) {
+            results[key] = 0;
+        }
+        
+        // Simular giros
+        for (let i = 0; i < numSpins; i++) {
+            const prize = this.selectPrize();
+            results[prize]++;
+        }
+        
+        // Mostrar resultados
+        console.log('📊 RESULTADOS:\n');
+        for (const [key, count] of Object.entries(results)) {
+            const prize = this.inventory.prizes[key];
+            const percentage = ((count / numSpins) * 100).toFixed(1);
+            console.log(`${prize.icon} ${prize.name}: ${count}/${numSpins} (${percentage}%)`);
+        }
+        
+        const totalPremios = Object.entries(results)
+            .filter(([key]) => key !== 'sigue_participando')
+            .reduce((sum, [, count]) => sum + count, 0);
+        
+        console.log(`\n🎁 Total premios físicos: ${totalPremios}/${numSpins} (${((totalPremios/numSpins)*100).toFixed(1)}%)`);
+        console.log(`👍 Sigue Participando: ${results.sigue_participando}/${numSpins} (${((results.sigue_participando/numSpins)*100).toFixed(1)}%)\n`);
+        
+        return results;
+    }
+
 }
 
 // Crear instancia global del sistema de premios
