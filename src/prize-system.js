@@ -18,7 +18,7 @@ class PrizeSystem {
                 const savedInventory = JSON.parse(savedData);
                 
                 // Verificar si el inventario tiene la estructura nueva (5 premios)
-                const expectedPrizes = ['mochila', 'llavero', 'vasos', 'lapiceras', 'sigue_participando'];
+                const expectedPrizes = ['calcomanias', 'vasos', 'mousepad', 'gorra', 'sigue_participando'];
                 const currentPrizes = Object.keys(savedInventory.prizes || {});
                 const hasNewStructure = expectedPrizes.every(prize => currentPrizes.includes(prize));
                 
@@ -65,44 +65,44 @@ class PrizeSystem {
     createDefaultInventory() {
         this.inventory = {
             prizes: {
-                mochila: {
-                    name: "Mochila Roja UCASAL", stock: 1, initialStock: 1,
-                    baseProbability: 0.01, color: "#e74c3c", icon: "🎒",
-                    description: "Mochila roja UCASAL exclusiva"
-                },
-                llavero: {
-                    name: "Llavero UCASAL", stock: 1, initialStock: 1,
-                    baseProbability: 0.01, color: "#27ae60", icon: "🔑",
-                    description: "Llavero UCASAL"
+                calcomanias: {
+                    name: "Calcomanías UCASAL", stock: 200, initialStock: 200,
+                    baseProbability: 0.80, color: "#3498db", icon: "🏷️",
+                    description: "Calcomanías UCASAL"
                 },
                 vasos: {
-                    name: "Vaso Térmico UCASAL", stock: 4, initialStock: 4,
-                    baseProbability: 0.04, color: "#9b59b6", icon: "🥤",
-                    description: "Vasos térmicos UCASAL"
+                    name: "Vaso Térmico UCASAL", stock: 25, initialStock: 25,
+                    baseProbability: 0.10, color: "#9b59b6", icon: "🥤",
+                    description: "Vaso térmico UCASAL"
                 },
-                lapiceras: {
-                    name: "Lapicera UCASAL", stock: 4, initialStock: 4,
-                    baseProbability: 0.04, color: "#3498db", icon: "✒️",
-                    description: "Lapicera UCASAL"
+                mousepad: {
+                    name: "Mouse Pad UCASAL", stock: 5, initialStock: 5,
+                    baseProbability: 0.02, color: "#e67e22", icon: "🖱️",
+                    description: "Mouse pad UCASAL"
+                },
+                gorra: {
+                    name: "Gorra UCASAL", stock: 1, initialStock: 1,
+                    baseProbability: 0.004, color: "#FFD700", icon: "🧢",
+                    description: "¡Gorra UCASAL exclusiva!", isSpecial: true
                 },
                 sigue_participando: {
                     name: "Sigue Participando", stock: -1, initialStock: -1,
-                    baseProbability: 0.90, color: "#95a5a6", icon: "👍",
+                    baseProbability: 0.076, color: "#95a5a6", icon: "👍",
                     description: "¡Seguí participando!"
                 }
             },
             settings: {
                 stockInfluenceFactor: 0.2,
-                minProbability: 0.01,
-                maxProbability: 0.70,
+                minProbability: 0.001,
+                maxProbability: 0.85,
                 lastWinInfluence: 0.5,
                 saveToLocalStorage: true,
-                useDailyLimits: true
+                useDailyLimits: false
             },
             statistics: {
                 totalSpins: 0,
                 prizesWon: {
-                    mochila: 0, llavero: 0, vasos: 0, lapiceras: 0, sigue_participando: 0
+                    calcomanias: 0, vasos: 0, mousepad: 0, gorra: 0, sigue_participando: 0
                 },
                 lastUpdate: null,
                 dailyWins: {}
@@ -252,8 +252,8 @@ class PrizeSystem {
         // Fórmula: probabilidad de cada premio = (stock del premio / stock total) * pool de premios
         
         // Definir pool de premios físicos (el resto es para "Sigue Participando")
-        const prizeProbabilityPool = 0.10; // 10% para premios físicos
-        const sigueParticiparProbability = 0.90; // 90% para "Sigue Participando"
+        const prizeProbabilityPool = 0.924; // 92.4% para premios físicos
+        const sigueParticiparProbability = 0.076; // 7.6% para "Sigue Participando"
         
         // Distribuir el 10% entre los premios según su stock actual
         for (const [key, prize] of Object.entries(availablePrizes)) {
@@ -404,7 +404,7 @@ class PrizeSystem {
                     icon: prize.icon,
                     value: prize,
                     stockInfo: prize.stock > 0 ? `(${prize.stock})` : '',
-                    isPremium: prize.exclusiveGroup === 'premium'
+                    isPremium: prize.isSpecial === true
                 });
             }
         }

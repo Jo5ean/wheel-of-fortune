@@ -1,46 +1,47 @@
 {
   "prizes": {
-    "mochila": {
-      "name": "Mochila Roja UCASAL",
-      "stock": 1,
-      "initialStock": 1,
-      "baseProbability": 0.01,
-      "color": "#e74c3c",
-      "icon": "🎒",
-      "description": "Mochila roja UCASAL exclusiva"
-    },
-    "llavero": {
-      "name": "Llavero UCASAL",
-      "stock": 1,
-      "initialStock": 1,
-      "baseProbability": 0.01,
-      "color": "#27ae60",
-      "icon": "🔑",
-      "description": "Llavero UCASAL"
+    "calcomanias": {
+      "name": "Calcomanías UCASAL",
+      "stock": 200,
+      "initialStock": 200,
+      "baseProbability": 0.80,
+      "color": "#3498db",
+      "icon": "🏷️",
+      "description": "Calcomanías UCASAL"
     },
     "vasos": {
       "name": "Vaso Térmico UCASAL",
-      "stock": 4,
-      "initialStock": 4,
-      "baseProbability": 0.04,
+      "stock": 25,
+      "initialStock": 25,
+      "baseProbability": 0.10,
       "color": "#9b59b6",
       "icon": "🥤",
-      "description": "Vasos térmicos UCASAL"
+      "description": "Vaso térmico UCASAL"
     },
-    "lapiceras": {
-      "name": "Lapicera UCASAL",
-      "stock": 4,
-      "initialStock": 4,
-      "baseProbability": 0.04,
-      "color": "#3498db",
-      "icon": "✒️",
-      "description": "Lapicera UCASAL"
+    "mousepad": {
+      "name": "Mouse Pad UCASAL",
+      "stock": 5,
+      "initialStock": 5,
+      "baseProbability": 0.02,
+      "color": "#e67e22",
+      "icon": "🖱️",
+      "description": "Mouse pad UCASAL"
+    },
+    "gorra": {
+      "name": "Gorra UCASAL",
+      "stock": 1,
+      "initialStock": 1,
+      "baseProbability": 0.004,
+      "color": "#FFD700",
+      "icon": "🧢",
+      "description": "¡Gorra UCASAL exclusiva!",
+      "isSpecial": true
     },
     "sigue_participando": {
       "name": "Sigue Participando",
       "stock": -1,
       "initialStock": -1,
-      "baseProbability": 0.90,
+      "baseProbability": 0.076,
       "color": "#95a5a6",
       "icon": "👍",
       "description": "¡Seguí participando!"
@@ -48,19 +49,19 @@
   },
   "settings": {
     "stockInfluenceFactor": 0.2,
-    "minProbability": 0.01,
-    "maxProbability": 0.70,
+    "minProbability": 0.001,
+    "maxProbability": 0.85,
     "lastWinInfluence": 0.5,
     "saveToLocalStorage": true,
-    "useDailyLimits": true
+    "useDailyLimits": false
   },
   "statistics": {
     "totalSpins": 0,
     "prizesWon": {
-      "mochila": 0,
-      "llavero": 0,
+      "calcomanias": 0,
       "vasos": 0,
-      "lapiceras": 0,
+      "mousepad": 0,
+      "gorra": 0,
       "sigue_participando": 0
     },
     "lastUpdate": null,
